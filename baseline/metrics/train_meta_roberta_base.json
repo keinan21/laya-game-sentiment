@@ -1,0 +1,27 @@
+{
+  "model_key": "roberta_base",
+  "display": "RoBERTa-base",
+  "hf_name": "roberta-base",
+  "status": "ok",
+  "params_m_nominal": 125.0,
+  "params_actual": 124647170,
+  "train_time_sec": 1279.8386516571045,
+  "epochs": 2,
+  "max_len": 256,
+  "fp16": true,
+  "learning_rate": 2e-05,
+  "per_device_batch": 16,
+  "grad_accum": 2,
+  "effective_batch": 64,
+  "num_gpus": 2,
+  "oom_retry": false,
+  "val_loss": 0.40398159623146057,
+  "val_accuracy": 0.9211065573770492,
+  "val_macro_f1": 0.921063803576275,
+  "model_size_mb": 478.9091987609863,
+  "gpu_names": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "trained_at_utc": "2026-12-06T09:44:32Z"
+}

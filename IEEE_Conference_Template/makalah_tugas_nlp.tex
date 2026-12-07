@@ -1,0 +1,552 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{needspace}
+\lstset{
+  basicstyle=\ttfamily\fontsize{5.7}{6.4}\selectfont,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  frame=none,
+  aboveskip=4pt,
+  belowskip=4pt,
+  xleftmargin=0pt,
+}
+
+\begin{document}
+
+\title{Implementasi Model NLP Modern LaYA untuk Analisis Sentimen Ulasan Gim Lintas Platform}
+
+\author{\IEEEauthorblockN{Muhammad Yusuf Sintara\textsuperscript{*}, Rakyan Bhumi Nagari,\\
+Radhitya Kurnia Asmara, Ravly Bonus Ramdhani, and Hesya Albi Prasya}
+\IEEEauthorblockA{\textit{Departemen Teknik Komputer, Fakultas Teknik} \\
+\textit{Universitas Diponegoro}\\
+Semarang 50275, Indonesia \\
+yusufkerjasintara@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+Laporan ini menyajikan implementasi LaYA, yaitu model keputusan non-autoregresif berbasis encoder ModernBERT-large dengan \emph{decision head}, untuk analisis sentimen ulasan gim. LaYA menerima teks dan pertanyaan bertipe, lalu mengembalikan label beserta probabilitas dalam satu lintasan maju tanpa menghasilkan teks. Pelatihan memakai 68.314 ulasan berbahasa Inggris, sedangkan pengujian memakai 7.079 ulasan dari 13 judul gim yang sama sekali tidak dipakai saat pelatihan. Tujuh model dibandingkan, yaitu LaYA, DeBERTa-v3, RoBERTa-large, RoBERTa-base, DistilRoBERTa, DistilBERT, dan TF-IDF dengan regresi logistik. Pada 13 gim, LaYA memperoleh Macro-F1 rata-rata 0,928 dan berada di peringkat ketiga, di bawah RoBERTa-large (0,938) dan DeBERTa-v3 (0,937). LaYA juga mencatat rasio Macro-F1 per 100 juta parameter terendah (0,220) dan waktu prediksi yang dilaporkan pengembang sebesar 32,8 ms per pertanyaan pada GPU T4. DeBERTa-v3 mencapai 0,937 dengan 184 juta parameter dan 12,0 ms per ulasan, sedangkan DistilRoBERTa mencapai 0,913 dengan 82 juta parameter dan 4,4 ms per ulasan. Dengan demikian, keunggulan akurasi akibat arsitektur keputusan tidak terbukti pada klasifikasi sentimen biner, dan keunggulan LaYA lebih tepat diposisikan pada bentuk keluaran yang terstruktur, bukan pada efisiensi per parameter.
+\end{abstract}
+
+\begin{IEEEkeywords}
+analisis sentimen, LaYA, ModernBERT, model keputusan, efisiensi inferensi, ulasan gim
+\end{IEEEkeywords}
+
+\section{Pendahuluan}
+
+Analisis sentimen ulasan gim membantu pengembang memahami keluhan pemain dan membantu platform menyusun rekomendasi. Tugas ini tampak sederhana karena labelnya biner, yaitu positif dan negatif, tetapi sulit dikerjakan dengan baik. Ulasan gim sering memuat sarkasme, campuran pujian dan kritik, serta istilah komunitas yang tidak muncul pada korpus umum. Oleh karena itu, pemilihan model dan evaluasi lintas judul gim menjadi bagian penting dari pekerjaan ini.
+
+Model yang dipilih adalah LaYA. LaYA bukan model generatif, melainkan model keputusan yang dibangun di atas encoder ModernBERT-large dan sebuah \emph{decision head} kecil \cite{nandakishor2026laya}. Model ini menerima \emph{state} berupa teks dan satu atau lebih pertanyaan bertipe, lalu mengembalikan pilihan, skor, atau probabilitas boolean. Pemilihan LaYA didasari dua alasan. Pertama, LaYA termasuk keluarga Transformer encoder yang tercantum dalam daftar pilihan tugas. Kedua, LaYA mewakili arah baru yang layak diuji, yaitu model yang dirancang untuk mengambil keputusan, bukan untuk menulis teks.
+
+Tujuan pembelajaran tugas ini ada tiga, yaitu memahami arsitektur model NLP modern, mengimplementasikan model pada dataset nyata, dan mengevaluasi performa serta menganalisis hasilnya. Laporan ini mengikuti ketiga tujuan tersebut secara berurutan. Bagian II menjelaskan arsitektur encoder dan LaYA. Bagian III menjelaskan dataset dan praproses. Bagian IV memuat proses pelatihan, dan Bagian V menampilkan contoh keluaran. Bagian VI sampai VIII menyajikan evaluasi performa, evaluasi statistik, serta efisiensi dan waktu prediksi. Bagian IX menganalisis hasil dan kendala, lalu Bagian X menyimpulkan temuan.
+
+Hipotesis awal pekerjaan ini adalah bahwa model keputusan seperti LaYA unggul pada analisis sentimen karena arsitekturnya dirancang untuk mengambil keputusan. Hipotesis tersebut diuji dengan membandingkan tujuh model pada protokol uji eksternal yang sama. Hasilnya dilaporkan apa adanya, termasuk ketika hipotesis tidak didukung. Analisis sentimen pada domain gim sebelumnya sudah dipakai untuk pengelolaan hubungan pelanggan \cite{poddar2026crm} dan pemantauan persepsi pengguna Steam \cite{priambodo2026steam}, tetapi belum dibandingkan pada rentang ukuran model yang lebar dengan data uji yang identik.
+
+\section{Arsitektur Model NLP Modern}
+
+\subsection{Perkembangan Encoder Transformer}
+
+BERT adalah encoder Transformer dua arah yang dilatih awal dengan \emph{masked language modeling} dan \emph{next sentence prediction} \cite{devlin2019bert}. Setiap token dapat memperhatikan token di kiri dan kanannya, sehingga representasi yang dihasilkan bersifat kontekstual. RoBERTa memperbaiki resep BERT dengan menghapus \emph{next sentence prediction}, menambah data dan langkah pelatihan, serta memakai \emph{masked language modeling} dinamis \cite{liu2019roberta}.
+
+DistilBERT memakai \emph{knowledge distillation} dari BERT dan memangkas jumlah layer, sehingga ukurannya sekitar 40 persen lebih kecil dengan kemampuan pemahaman bahasa yang sebagian besar tetap terjaga \cite{sanh2019distilbert}. DistilRoBERTa menerapkan resep yang sama pada RoBERTa-base dan menghasilkan 82 juta parameter dengan enam layer \cite{distilrobertaCard}.
+
+DeBERTa-v3 mengganti \emph{masked language modeling} dengan \emph{replaced token detection} bergaya ELECTRA dan memisahkan gradien embedding generator dan discriminator \cite{he2021debertav3}. ModernBERT memperbarui encoder klasik dengan RoPE, attention lokal yang diselang-seling dengan attention global, FlashAttention, serta konteks asli 8.192 token \cite{warner2024modernbert}. Pembaruan ini membuat encoder lebih hemat memori untuk teks panjang, tanpa mengubah sifat dasarnya sebagai model dua arah.
+
+Perbedaan utama antar model tersebut terletak pada tiga hal, yaitu tujuan pra-pelatihan, kedalaman dan lebar jaringan, serta mekanisme attention. ModernBERT unggul pada efisiensi memori dan dukungan konteks panjang. DeBERTa-v3 unggul pada kualitas representasi karena embedding-nya dipisahkan gradiennya. DistilBERT dan DistilRoBERTa unggul pada biaya inferensi yang rendah.
+
+\subsection{LaYA: ModernBERT-large dengan Decision Head}
+
+LaYA tidak memiliki decoder. Arsitekturnya terdiri atas encoder dua arah terpralatih yang di-\emph{fine-tune} penuh dan \emph{decision head} kecil yang dilatih dari awal \cite{nandakishor2026laya}. Tabel~\ref{tab:arsitektur} merangkum komponen utamanya, dan Gambar~\ref{fig:arsitektur} merangkum alur satu lintasan maju dari masukan sampai keluaran.
+
+\begin{table}[t]
+\caption{Komponen arsitektur LaYA versi bahasa Inggris}
+\label{tab:arsitektur}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.40\columnwidth}p{0.54\columnwidth}@{}}
+\toprule
+Komponen & Nilai \\
+\midrule
+Encoder & ModernBERT-large, \emph{fine-tune} penuh \\
+Total parameter & 421,3 juta \\
+Parameter encoder / head & 394,8 juta / 26,5 juta \\
+Layer, hidden, head & 28, 1.024, 16 \\
+Kosakata & 50.368 \\
+Panjang maksimum & 512 token (encoder) \\
+Ukuran bobot FP16 & 842,6 MB \\
+Latensi p50 pada T4 & 32,8 ms per pertanyaan \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+LaYA menerima \emph{state}, yaitu teks mentah atau dokumen JSON, serta satu atau lebih pertanyaan bertipe. Ada tiga tipe pertanyaan. Tipe \texttt{choice} memilih satu opsi dari daftar, tipe \texttt{score} menempatkan \emph{state} pada rubrik berurutan, dan tipe \texttt{noul} menjawab pertanyaan boolean dengan mengembalikan $P(\text{true})$. Setiap pertanyaan dijawab dalam satu lintasan maju yang sama.
+
+Seluruh masukan untuk satu pertanyaan dikemas menjadi satu sekuens dengan pemisah:
+\begin{equation}\label{eq:seq}
+\begin{aligned}
+&[\mathrm{CLS}]\,\langle t\rangle\ \text{instruksi}\ [\mathrm{SEP}]\\
+&\quad [\mathrm{MASK}]\,o_0\ [\mathrm{MASK}]\,o_1\ \cdots\ [\mathrm{SEP}]\\
+&\quad \langle \text{state}\rangle\ [\mathrm{SEP}]
+\end{aligned}
+\end{equation}
+Token $[\mathrm{SEP}]$ menjadi batas antara zona instruksi, katalog opsi, dan \emph{state}. Setiap opsi didahului token $[\mathrm{MASK}]$ yang berperan sebagai \emph{probe} atensional. Karena attention bersifat dua arah, \emph{probe} tersebut mengumpulkan bukti untuk opsinya dari seluruh sekuens.
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.99\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw=black!55, rounded corners=1.5pt, align=center, inner sep=2.5pt,
+              minimum height=13.5mm, text width=26mm, fill=#1},
+  arr/.style={-{Stealth[length=1.6mm]}, semithick, black!60}]
+
+\node[box=black!4] (a) {\textbf{Masukan}\\ \emph{state}: teks ulasan\\ + pertanyaan bertipe};
+\node[box=black!4, right=4.2mm of a] (b) {\textbf{Sekuens tunggal}\\ \texttt{[CLS]}$\,\langle t\rangle$ instruksi \texttt{[SEP]}\\ \texttt{[MASK]}$o_1\cdots o_k$ \texttt{[SEP]} $\langle$state$\rangle$};
+\node[box=blue!8, right=4.2mm of b] (c) {\textbf{Encoder}\\ ModernBERT-large\\ 28 layer, $d=1.024$\\ 394,8 jt, \emph{fine-tune} penuh};
+\node[box=blue!8, right=4.2mm of c] (d) {\textbf{Kondisioning tipe}\\ $E_{\text{type}}(t)\in\mathbb{R}^{3\times d}$\\ untuk \texttt{choice}, \texttt{score}, \texttt{noul}};
+\node[box=orange!10, right=4.2mm of d] (e) {\textbf{Decision head}\\ 2 layer Transformer\\ \emph{pre-LayerNorm}, 16 head\\ 26,5 jt parameter};
+\node[box=orange!10, right=4.2mm of e] (f) {\textbf{Skoring per opsi}\\ MLP pada vektor \texttt{[MASK]}\\ $p=\mathrm{softmax}(z/T)$};
+
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e); \draw[arr] (e)--(f);
+
+\node[box=green!8, below=6mm of e, text width=62mm] (g) {\textbf{Keluaran satu lintasan maju}\\ pilihan $\arg\max_k p_k$, skor ordinal, atau $P(\text{true})$; \emph{confidence} $=1-H(p)/\log K$};
+\draw[arr] (f.south) -- ++(0,-3.5mm) -| (g.north);
+
+\end{tikzpicture}}
+\caption{Alur satu lintasan maju LaYA pada tugas analisis sentimen. Teks ulasan dan pertanyaan bertipe dikemas menjadi satu sekuens, diproses oleh encoder ModernBERT-large, dikondisikan pada tipe pertanyaan, lalu diskor oleh \emph{decision head}. Seluruh tahap berjalan tanpa \emph{loop} decoding, sehingga biaya inferensi tetap untuk setiap pertanyaan tambahan. Diagram digambar ulang berdasarkan deskripsi arsitektur pada \cite{nandakishor2026laya}.}
+\label{fig:arsitektur}
+\end{figure*}
+
+Keluaran encoder $H_{\text{enc}}$ dikondisikan pada tipe pertanyaan dengan menambahkan \emph{type embedding} $E_{\text{type}} \in \mathbb{R}^{3 \times d}$. Hasilnya disempurnakan oleh \emph{decision head} berupa Transformer encoder dua layer dengan \emph{pre-LayerNorm}:
+\begin{equation}\label{eq:head}
+H_{\text{head}} = \mathrm{Enc}_{2}\big(H_{\text{enc}} + E_{\mathrm{type}}(t)\big).
+\end{equation}
+Vektor penanda diambil pada posisi $[\mathrm{MASK}]$ dan diskor oleh MLP kecil, satu skalar per opsi:
+\begin{equation}\label{eq:score}
+\begin{aligned}
+z_k &= W_2\,\mathrm{GELU}\big(W_1\,\mathrm{LN}(H_{\mathrm{head}}[m_k])\big),\\
+p &= \mathrm{softmax}(z/T),
+\end{aligned}
+\end{equation}
+dengan $T$ adalah temperatur yang dipasang setelah pelatihan. Untuk pertanyaan \texttt{choice} dan \texttt{score}, \emph{confidence} dihitung dari entropi Shannon ternormalisasi:
+\begin{equation}\label{eq:conf}
+\mathrm{conf}(p) = 1-\frac{H(p)}{\log K}.
+\end{equation}
+Persamaan~\eqref{eq:conf} memberi nilai 0 untuk distribusi seragam dan nilai 1 untuk distribusi titik, tanpa bergantung pada jumlah opsi $K$.
+
+Pelatihan LaYA memakai \emph{reinforcement learning} dengan \emph{strictly proper scoring rule} sebagai \emph{reward}, yaitu gabungan \emph{log score}, \emph{spherical score}, dan \emph{ranked probability score} untuk pertanyaan ordinal \cite{nandakishor2026laya}. Aturan skor yang proper hanya dimaksimalkan oleh distribusi sebenarnya, sehingga pelaporan probabilitas yang jujur menjadi optimum dari tujuan pelatihannya. Kalibrasi temperatur dilakukan setelah pelatihan, bukan selama pelatihan.
+
+\subsection{Perbandingan dengan Model Lain}
+
+Keunggulan struktural LaYA terletak pada bentuk keluaran. Ruang jawabannya adalah simpleks atas opsi yang telah ditentukan, sehingga keluaran yang tidak sesuai skema secara struktural tidak mungkin terjadi. Model autoregresif masih dapat menghasilkan JSON yang rusak atau \emph{field} yang tidak diminta. LaYA juga tidak memiliki \emph{loop decoding}, sehingga biaya inferensinya tetap untuk setiap pertanyaan tambahan.
+
+Kelemahannya, LaYA tidak dapat menghasilkan teks bebas. Untuk tugas yang membutuhkan penjelasan atau ringkasan, model ini harus dipasangkan dengan model generatif. Selain itu, pengembang melaporkan laju \emph{option-order flip} sebesar 0,15 sampai 0,23 pada 20 opsi, kelemahan pada pertanyaan ordinal, dan AUROC head \emph{act/escalate} hanya 0,30 untuk memprediksi kebenaran jawabannya sendiri \cite{nandakishor2026laya}. Tinjauan kategori model keputusan juga mencatat bahwa bukti keunggulan kecepatan dan biaya lebih kuat daripada bukti paritas akurasi \cite{nazir2026jev}.
+
+\section{Dataset dan Praproses}
+
+\subsection{Sumber Data}
+
+Data latih berupa gabungan ulasan Grand Theft Auto V dari Steam dan dataset ulasan Steam 2025 berbahasa Inggris \cite{fountain2025steam}. Kedua sumber difilter, diseimbangkan antarkelas, lalu dibersihkan dari teks kosong dan duplikat. Hasilnya 68.314 baris, terdiri atas 61.482 baris latih dan 6.832 baris validasi.
+
+Data uji eksternal tidak dipakai pada tahap pelatihan. GTA VI diambil dari PlayStation Store sebanyak 265 ulasan bersih, yaitu 166 positif dan 99 negatif, setelah pembersihan 271 baris mentah. Dua belas gim Steam dirilis pada 2026 dan diambil melalui endpoint \texttt{IUserReviewsService/GetAppReviews} Steam Web API dengan parameter \texttt{day\_range=365}, bahasa Inggris, dan seluruh jenis pembelian. Setiap gim difilter ke teks lebih dari 20 karakter, dideduplikasi, lalu dibatasi maksimal 500 ulasan per kelas. Tabel~\ref{tab:data} menunjukkan komposisi akhir.
+
+\begin{table}[t]
+\caption{Komposisi data uji eksternal per gim}
+\label{tab:data}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Gim & $n$ & Pos. & Neg. \\
+\midrule
+Resident Evil Requiem & 126 & 63 & 63 \\
+The Blood of Dawnwalker & 220 & 110 & 110 \\
+GTA VI (PS Store) & 265 & 166 & 99 \\
+Star Wars: Galactic Racer & 308 & 154 & 154 \\
+Subnautica 2 & 418 & 209 & 209 \\
+007 First Light & 542 & 271 & 271 \\
+AetherCycle & 547 & 303 & 244 \\
+Zenless Zone Zero & 626 & 500 & 126 \\
+Casualties: Unknown & 627 & 500 & 127 \\
+MECCHA CHAMELEON & 658 & 500 & 158 \\
+Crimson Desert & 770 & 385 & 385 \\
+Forza Horizon 6 & 972 & 486 & 486 \\
+Dawn of War IV & 1.000 & 500 & 500 \\
+\midrule
+Total & 7.079 & 4.147 & 2.932 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pembagian Data}
+
+Pembagian yang dipakai adalah 61.482 baris latih (81,5 persen), 6.832 baris validasi (9,1 persen), dan 7.079 baris uji eksternal (9,4 persen) dari total 75.393 baris. Proporsi ini hampir sama dengan 80/10/10 yang diminta tugas. Perbedaannya, data uji tidak berasal dari distribusi yang sama dengan data latih, melainkan dari 13 judul gim lain. Uji eksternal semacam ini lebih ketat daripada pemisahan acak karena mengukur generalisasi, bukan hafalan.
+
+Pembagian untuk LaYA memakai 61.082 baris latih dan 400 baris kalibrasi, sehingga totalnya tetap 61.482 baris. Model lain memakai 61.482 baris latih tanpa kalibrasi terpisah.
+
+\subsection{Pembersihan, Normalisasi, dan Tokenisasi}
+
+Praproses dilakukan dalam enam tahap, yaitu (1) pemuatan CSV dengan encoding UTF-8 BOM untuk GTA VI, (2) penyeragaman nama kolom, (3) penghapusan nilai kosong dan teks kosong, (4) penyeragaman label menjadi \texttt{positive} atau \texttt{negative}, (5) deduplikasi berdasarkan teks yang dinormalisasi untuk data Steam, dan (6) pemotongan teks pada panjang maksimum tokenizer.
+
+Tokenizer yang dipakai berbeda per model. DeBERTa-v3 memakai SentencePiece, keluarga RoBERTa dan DistilBERT memakai BPE, sedangkan LaYA memakai tokenizer ModernBERT. Panjang maksimum 256 token untuk baseline transformer dan 512 token untuk encoder LaYA. Batch efektif 64 untuk semua model transformer.
+
+\section{Implementasi dan Pelatihan}
+
+\subsection{Lingkungan dan Perangkat}
+
+Pelatihan baseline dijalankan pada dua GPU Tesla T4, sedangkan LaYA pada satu GPU Tesla T4. Kerangka kerja yang dipakai adalah PyTorch dan HuggingFace Transformers. GPU T4 dipilih karena tersedia pada platform komputasi awan gratis dan memori 16 GB-nya cukup untuk \emph{fine-tuning} model hingga 421 juta parameter pada presisi campuran.
+
+\subsection{Konfigurasi Pelatihan}
+
+Tabel~\ref{tab:train} merangkum konfigurasi yang terverifikasi dari metadata eksperimen.
+
+\begin{table}[t]
+\caption{Konfigurasi pelatihan per model}
+\label{tab:train}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrccr@{}}
+\toprule
+Model & Param & Presisi & LR & Batch & Epoch \\
+\midrule
+DeBERTa-v3 & 184 & FP32 & $2\!\times\!10^{-5}$ & 64 & 2 \\
+RoBERTa-large & 355 & FP16 & $1\!\times\!10^{-5}$ & 64 & 2 \\
+RoBERTa-base & 125 & FP16 & $2\!\times\!10^{-5}$ & 64 & 2 \\
+DistilRoBERTa & 82 & FP16 & $2\!\times\!10^{-5}$ & 64 & 2 \\
+DistilBERT & 67 & FP16 & $2\!\times\!10^{-5}$ & 64 & 2 \\
+LaYA & 421 & bf16 & $2{,}5\!\times\!10^{-5}$ & 64 & 2 \\
+TF-IDF + LR & -- & CPU & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+DeBERTa-v3 dilatih dengan FP32 karena FP16 tidak stabil pada T4. LaYA dilatih dengan presisi bf16, \emph{micro-batch} 4, dan akumulasi gradien 16. \emph{Learning rate} encoder LaYA $2{,}5 \times 10^{-5}$ dan head $1 \times 10^{-4}$. Seed yang dipakai 42.
+
+Tugas meminta 50 sampai 100 epoch. Untuk \emph{fine-tuning} model Transformer yang sudah terpralatih, jumlah tersebut justru menyebabkan \emph{overfitting} berat pada 61.482 baris data. Dua epoch dengan pemantauan Macro-F1 validasi adalah praktik yang lazim dan yang dipakai dalam eksperimen ini. Penyimpangan ini dicatat sebagai keputusan desain, bukan kelalaian.
+
+\subsection{Penyimpangan Terkontrol}
+
+Checkpoint yang disimpan adalah model akhir per konfigurasi, bukan setiap epoch. Riwayat loss per epoch tidak tersedia pada artefak yang diarsipkan, sehingga kurva \emph{training} versus \emph{validation loss} tidak dapat digambar tanpa mengarang angka. Sebagai gantinya, Bagian VI menyajikan perbandingan Macro-F1 validasi dan uji eksternal per model. Setiap pelatihan memakai seed 42, dan prediksi mentah, metrik per model, serta skrip evaluasi disimpan bersama artefak eksperimen.
+
+\section{Prediksi dan Contoh Keluaran}
+
+LaYA dijalankan pada setiap ulasan uji dengan pertanyaan \texttt{choice} berkriteria \texttt{positive} dan \texttt{negative}. Contoh keluaran nyata dari GTA VI ditunjukkan pada Tabel~\ref{tab:contoh}.
+
+\begin{table*}[t]
+\caption{Contoh keluaran LaYA pada ulasan GTA VI (teks dipotong)}
+\label{tab:contoh}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.66\textwidth}ccrc@{}}
+\toprule
+Teks ulasan (dipotong) & Label & Prediksi & Confidence & Benar \\
+\midrule
+``Don't waste your money!! This game shouldn't be allowed to call it self G.T.A\ldots'' & negative & negative & 0,996 & ya \\
+``The ultimate open world experience I know a lot of bandwagoners have jumped on\ldots'' & positive & positive & 0,996 & ya \\
+``Too much tedium. Story is not entertaining, the mini-games get old real quick\ldots'' & positive & negative & 0,992 & tidak \\
+``Drab story, beautiful graphics I want to like it, I really do, but it is so incredibly slow\ldots'' & positive & negative & 0,992 & tidak \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Dua contoh terakhir menarik. Model memprediksi negatif dengan keyakinan tinggi, padahal label sumbernya positif. Isi teksnya sendiri jelas bernada negatif, terlihat dari frasa ``too much tedium'' dan ``wildly boring''. Kemungkinan besar label sumbernya keliru, bukan modelnya. Temuan ini menunjukkan bahwa metrik otomatis pada dataset berlabel pengguna mengandung derau, sehingga evaluasi manusia pada subset uji diperlukan sebelum menyimpulkan kesalahan model.
+
+\section{Evaluasi Performa}
+
+\subsection{Metrik dan Protokol}
+
+Accuracy, precision makro, recall makro, dan Macro-F1 dihitung untuk setiap pasangan model dan gim, lalu dirata-ratakan pada 13 gim. Macro-F1 menjadi metrik utama karena kelas pada beberapa gim tidak seimbang. Rata-rata sederhana dipakai agar setiap judul gim memiliki bobot yang sama, tanpa dipengaruhi ukuran sampelnya.
+
+\subsection{Hasil Keseluruhan}
+
+Tabel~\ref{tab:metrik} dan Gambar~\ref{fig:metrics} menyajikan hasilnya. RoBERTa-large dan DeBERTa-v3 berada di puncak dengan Macro-F1 0,9376 dan 0,9369. Selisih 0,0007 tidak signifikan secara statistik. LaYA berada di peringkat ketiga dengan 0,9282, tertinggal 0,009 dari DeBERTa-v3. Precision dan recall LaYA hampir seimbang, yaitu 0,9290 dan 0,9295, sehingga tidak ada bukti bias ke salah satu kelas. DistilRoBERTa dengan 82 juta parameter mencapai 0,9134, hanya 0,024 di bawah puncak. TF-IDF dengan regresi logistik memperoleh nilai terendah, yaitu 0,8621.
+
+\begin{table}[t]
+\caption{Rata-rata metrik pada 13 gim}
+\label{tab:metrik}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & Acc. & F1 & Prec. & Rec. \\
+\midrule
+RoBERTa-large & 0,9452 & 0,9376 & 0,9374 & 0,9396 \\
+DeBERTa-v3 & 0,9444 & 0,9369 & 0,9358 & 0,9398 \\
+LaYA & 0,9363 & 0,9282 & 0,9290 & 0,9295 \\
+RoBERTa-base & 0,9332 & 0,9246 & 0,9254 & 0,9259 \\
+DistilRoBERTa & 0,9234 & 0,9134 & 0,9134 & 0,9158 \\
+DistilBERT & 0,9104 & 0,8986 & 0,8992 & 0,9017 \\
+TF-IDF + LR & 0,8766 & 0,8621 & 0,8634 & 0,8671 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_metrics.png}
+\caption{Rata-rata accuracy, Macro-F1, precision, dan recall setiap model pada 13 gim.}
+\label{fig:metrics}
+\end{figure*}
+
+TF-IDF tetap kompetitif ketika ulasan memuat kata sentimen yang eksplisit, dan tertinggal ketika ulasan penuh jargon atau sarkasme. Pembobotan \emph{term frequency-inverse document frequency} \cite{salton1988term} dengan klasifier dari scikit-learn \cite{pedregosa2011sklearn} mencapai 0,9016 pada GTA VI, lebih tinggi daripada rata-rata Steam-nya. Pola ini menunjukkan bahwa baseline leksikal masih layak dipakai sebagai penyaring awal yang murah.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_heatmap.png}
+\caption{Macro-F1 setiap model pada setiap gim. Baris adalah model dan kolom adalah gim.}
+\label{fig:heatmap}
+\end{figure*}
+
+\subsection{Variasi antar Gim}
+
+Gambar~\ref{fig:heatmap} menunjukkan bahwa variasi antar gim jauh lebih besar daripada variasi antar model. Gim tersulit adalah Zenless Zone Zero dengan rata-rata 0,860 dan Casualties: Unknown dengan 0,867. Gim termudah adalah The Blood of Dawnwalker dengan 0,966. Rentang antar gim mencapai 0,106, sedangkan selisih antara model terbaik dan terburuk hanya 0,075. Dengan kata lain, judul gim menjelaskan variasi yang hampir sebesar perbedaan model.
+
+Kemenangan juga tersebar. RoBERTa-large dan DeBERTa-v3 masing-masing menempati nilai tertinggi pada 5 gim, LaYA pada 2 gim, RoBERTa-base pada 2 gim, dan DistilRoBERTa pada 1 gim. LaYA menang pada Casualties: Unknown (0,9100) dan Dawn of War IV (0,9610). Sebaliknya, DistilRoBERTa mencatat nilai tertinggi pada The Blood of Dawnwalker (0,9909). Sebaran ini menunjukkan bahwa keunggulan sebuah model bergantung pada karakter ulasan setiap gim, bukan hanya pada ukuran model.
+
+\section{Evaluasi Statistik}
+
+Perbandingan rata-rata saja tidak cukup karena selisih antar model dapat berasal dari variasi antar gim. Uji Friedman dipakai dengan 13 gim sebagai blok, lalu dilanjutkan uji permutasi pasangan dengan koreksi Holm terhadap model dengan rata-rata tertinggi, yaitu RoBERTa-large. Ketidakpastian rata-rata diestimasi dengan \emph{bootstrap} 10.000 resampel atas 13 gim.
+
+Tabel~\ref{tab:stat} merangkum hasilnya. Uji Friedman menghasilkan $\chi^2 = 58{,}07$ dengan derajat kebebasan 6 dan $p < 0{,}001$, sehingga minimal satu model berbeda secara sistematis. Besaran efek Kendall's $W = 0{,}744$ menunjukkan kesepakatan peringkat yang kuat antar gim. Pada uji pasangan, DeBERTa-v3 tidak berbeda dari RoBERTa-large ($p_{\mathrm{Holm}} = 0{,}774$). LaYA berbeda pada uji mentah, tetapi perbedaan itu tidak bertahan setelah koreksi Holm ($p_{\mathrm{Holm}} = 0{,}074$). RoBERTa-base ($p = 0{,}006$), DistilBERT ($p = 0{,}003$), DistilRoBERTa ($p = 0{,}001$), dan TF-IDF ($p = 0{,}002$) berbeda secara signifikan.
+
+\begin{table}[t]
+\caption{Ringkasan uji statistik}
+\label{tab:stat}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.50\columnwidth}r@{}}
+\toprule
+Uji & Hasil \\
+\midrule
+Friedman & $\chi^2=58{,}07$; $p<0{,}001$ \\
+Kendall's $W$ & 0,744 \\
+DeBERTa vs RoBERTa-large & $p_{\mathrm{Holm}}=0{,}774$ \\
+LaYA vs RoBERTa-large & $p_{\mathrm{Holm}}=0{,}074$ \\
+DistilRoBERTa vs RoBERTa-large & $p_{\mathrm{Holm}}=0{,}001$ \\
+TF-IDF vs RoBERTa-large & $p_{\mathrm{Holm}}=0{,}002$ \\
+Bootstrap DeBERTa $-$ LaYA & $+0{,}009$ \\
+Interval 95\% selisih tersebut & $[+0{,}002;+0{,}016]$ \\
+$P(\text{DeBERTa} > \text{LaYA})$ & 0,992 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Bootstrap} memberi interval kepercayaan 95\% rata-rata Macro-F1 sebesar [0,922; 0,954] untuk RoBERTa-large, [0,923; 0,951] untuk DeBERTa-v3, [0,913; 0,943] untuk LaYA, [0,892; 0,935] untuk DistilRoBERTa, dan [0,837; 0,885] untuk TF-IDF. Probabilitas menjadi model terbaik adalah 0,623 untuk RoBERTa-large, 0,375 untuk DeBERTa-v3, dan 0,002 untuk LaYA. Selisih berpasangan DeBERTa-v3 terhadap LaYA adalah $+0{,}009$ dengan interval $[+0{,}002;+0{,}016]$ dan $P(\text{DeBERTa} > \text{LaYA}) = 0{,}992$.
+
+Bukti \emph{bootstrap} mengarah pada keunggulan DeBERTa-v3 atas LaYA yang cukup konsisten, tetapi koreksi Holm dalam keluarga tujuh model belum mencapai ambang 0,05. Klaim yang jujur adalah adanya indikasi keunggulan, bukan kepastian.
+
+\section{Efisiensi dan Waktu Prediksi}
+
+\subsection{Variabel Efisiensi}
+
+Akurasi saja tidak cukup untuk memilih model yang akan dipakai pada produksi. Dua model dengan akurasi berdekatan dapat memiliki biaya yang sangat berbeda. Karena itu, laporan ini memakai empat variabel efisiensi. Variabel pertama adalah jumlah parameter, yang menentukan kebutuhan memori. Variabel kedua adalah ukuran bobot dalam megabita. Variabel ketiga adalah rasio efisiensi:
+\begin{equation}\label{eq:eff}
+E = \frac{\text{Macro-F1}}{100\ \text{juta parameter}},
+\end{equation}
+yaitu akurasi yang diperoleh untuk setiap 100 juta parameter. Variabel keempat adalah waktu prediksi per ulasan, yang dihitung dari waktu dinding inferensi dibagi jumlah ulasan:
+\begin{equation}\label{eq:time}
+t = \frac{T_{\text{infer}}}{N},\qquad N = 7.097.
+\end{equation}
+Waktu prediksi dilaporkan dalam milidetik per ulasan dan diubah menjadi jumlah ulasan per detik agar lebih mudah dibaca.
+
+Pengukuran dilakukan pada 7.097 ulasan, yaitu 6.832 ulasan validasi dan 265 ulasan GTA VI. Seluruh model transformer dijalankan pada dua GPU T4 dengan presisi campuran dan batch 64. Waktu yang dicatat mencakup pemuatan model, sehingga nilai per ulasan sedikit lebih tinggi daripada waktu komputasi murni. Untuk TF-IDF, pemuatan model tidak dihitung karena klasifier dimuat dari berkas joblib yang kecil.
+
+\subsection{Hasil Pengukuran}
+
+Tabel~\ref{tab:efisiensi} menyajikan hasilnya. Urutan rasio efisiensi berbeda dari urutan akurasi. DistilBERT memimpin rasio efisiensi dengan 1,341, diikuti DistilRoBERTa dengan 1,113 dan RoBERTa-base dengan 0,742. DeBERTa-v3 berada di 0,508, RoBERTa-large di 0,264, dan LaYA di 0,220. Dengan kata lain, LaYA memerlukan 421 juta parameter untuk mencapai 0,928, atau 237 juta parameter lebih banyak daripada DeBERTa-v3 yang justru memperoleh nilai lebih tinggi.
+
+\begin{table*}[t]
+\caption{Efisiensi dan waktu prediksi setiap model}
+\label{tab:efisiensi}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Model & Param (juta) & Bobot (MB) & Macro-F1 & $E$ & Waktu (s) & ms/ulasan & Ulasan/s \\
+\midrule
+RoBERTa-large & 355,4 & 1.359,0 & 0,9376 & 0,264 & 174,3 & 24,55 & 40,7 \\
+DeBERTa-v3 & 184,4 & 711,5 & 0,9369 & 0,508 & 84,9 & 11,96 & 83,6 \\
+LaYA & 421,3 & 842,6 & 0,9282 & 0,220 & -- & 32,80$^{\dagger}$ & -- \\
+RoBERTa-base & 124,6 & 478,9 & 0,9246 & 0,742 & 59,0 & 8,31 & 120,4 \\
+DistilRoBERTa & 82,1 & 316,7 & 0,9134 & 1,113 & 31,5 & 4,44 & 225,0 \\
+DistilBERT & 67,0 & 256,1 & 0,8986 & 1,341 & 33,5 & 4,73 & 211,6 \\
+TF-IDF + LR & -- & 8,8 & 0,8621 & -- & 7,7 & 1,08 & 927,4 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\scriptsize $^{\dagger}$Angka p50 yang dilaporkan pengembang pada satu T4 untuk satu pertanyaan; tidak diukur pada pipeline ini.}
+\end{table*}
+
+Waktu prediksi memperlihatkan pola yang lebih tajam daripada jumlah parameter. RoBERTa-large memerlukan 24,55 ms per ulasan, dua kali lebih lama daripada DeBERTa-v3, tetapi hanya unggul 0,0007 Macro-F1. Sebaliknya, DistilRoBERTa hanya memerlukan 4,44 ms per ulasan, atau 5,5 kali lebih cepat daripada RoBERTa-large, dengan selisih akurasi 0,024. TF-IDF menjadi yang tercepat dengan 1,08 ms per ulasan, tetapi kehilangan 0,051 Macro-F1 dibandingkan DistilRoBERTa.
+
+Waktu pelatihan memberi gambaran biaya yang sama. DeBERTa-v3 memerlukan 4.864 detik, RoBERTa-large 5.033 detik, sedangkan DistilRoBERTa hanya 691 detik dan DistilBERT 627 detik. Rasio ini menunjukkan bahwa model hasil distilasi menghemat sekitar tujuh kali waktu pelatihan tanpa kehilangan akurasi yang besar. Waktu pelatihan LaYA tidak tercatat pada artefak eksperimen, sehingga tidak dibandingkan pada tabel.
+
+\subsection{Frontier Efisiensi}
+
+Gambar~\ref{fig:efisiensi} merangkum hasil pengukuran. Panel (a) memetakan Macro-F1 terhadap jumlah parameter, sedangkan panel (b) membandingkan waktu prediksi per ulasan dalam bentuk diagram batang. Pada panel (a), empat model membentuk \emph{frontier} yang menaik, yaitu TF-IDF, DistilRoBERTa, RoBERTa-base, dan DeBERTa-v3. RoBERTa-large dan DistilBERT berada di bawah \emph{frontier} karena salah satu variabelnya lebih buruk tanpa kompensasi yang sepadan.
+
+Panel (b) memperlihatkan jurang waktu yang tidak tampak pada tabel. Rentang waktu dari TF-IDF ke RoBERTa-large mencapai 22 kali lipat, dan LaYA menempati ujung teratas dengan 32,8 ms per pertanyaan. Batang LaYA diberi pola garis miring karena angka tersebut berasal dari laporan pengembang pada satu T4, bukan dari pengukuran pipeline ini. Dua model hasil distilasi, yaitu DistilRoBERTa dan DistilBERT, berada di bawah 5 ms dan tetap bertahan di atas 0,898 Macro-F1, sehingga keduanya menjadi pilihan paling hemat untuk inferensi bervolume besar.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_efisiensi.png}
+\caption{Efisiensi model. (a) Macro-F1 rata-rata terhadap jumlah parameter, dengan simpangan baku antar gim sebagai \emph{error bar}. (b) Waktu prediksi per ulasan dalam bentuk diagram batang; batang bergaris miring untuk LaYA menandai angka p50 yang dilaporkan pengembang pada satu T4, bukan hasil pengukuran pipeline ini.}
+\label{fig:efisiensi}
+\end{figure*}
+
+Kemiringan \emph{frontier} menurun dengan cepat. Dari DistilRoBERTa ke RoBERTa-base, tambahan 3,86 ms per ulasan menghasilkan kenaikan 0,0112 Macro-F1, atau 0,0029 per milidetik. Dari RoBERTa-base ke DeBERTa-v3, tambahan 3,66 ms menghasilkan 0,0123, atau 0,0034 per milidetik. Sebaliknya, dari DeBERTa-v3 ke RoBERTa-large, tambahan 12,59 ms hanya menghasilkan 0,0007, atau 0,00006 per milidetik. Titik terakhir jelas tidak efisien.
+
+Dengan demikian, DeBERTa-v3 adalah titik puncak yang masih rasional, sedangkan RoBERTa-large hanya layak dipilih bila selisih 0,0007 dianggap penting dan biaya inferensi tidak menjadi kendala. DistilRoBERTa adalah pilihan paling hemat untuk aplikasi dengan anggaran komputasi terbatas.
+
+\subsection{Posisi LaYA}
+
+LaYA tidak berada pada \emph{frontier} efisiensi. Rasio efisiensinya paling rendah di antara model transformer, dan waktu prediksi yang dilaporkan pengembang, yaitu 32,8 ms per pertanyaan pada satu T4, lebih tinggi daripada DeBERTa-v3 yang diukur pada dua T4. Angka tersebut tidak sepenuhnya sebanding karena perangkat dan protokolnya berbeda. Meski begitu, arahnya konsisten: LaYA tidak memperoleh akurasi lebih tinggi meskipun memakai model dan biaya inferensi yang lebih besar.
+
+Perbandingan ini perlu disertai dua catatan. Pertama, waktu prediksi LaYA diukur untuk satu pertanyaan bertipe, sedangkan pipeline baseline mengukur klasifikasi biner dengan keluaran dua kelas. Kedua, laporan pengembang memakai T4 tunggal, sementara baseline memakai dua T4 melalui \emph{DataParallel}. Karena itu, angka 32,8 ms dipakai sebagai rujukan, bukan sebagai bukti bahwa LaYA 2,7 kali lebih lambat.
+
+Yang dapat disimpulkan adalah bahwa keunggulan LaYA, jika ada, tidak terletak pada akurasi maupun efisiensi per parameter. Keunggulannya terletak pada bentuk keluaran yang terstruktur dan pada kemampuan menjawab beberapa pertanyaan dalam satu lintasan. Keunggulan tersebut tidak diuji secara kuantitatif dalam pekerjaan ini karena setiap ulasan hanya diberi satu pertanyaan.
+
+\section{Analisis Hasil dan Kendala}
+
+\subsection{Imbal Hasil Menurun}
+
+Model di atas sekitar 180 juta parameter tidak memberi keunggulan yang konsisten. LaYA dengan 421 juta parameter lebih rendah daripada DeBERTa-v3 dengan 184 juta parameter. RoBERTa-large dengan 355 juta parameter hanya unggul 0,0007. Pola ini sejalan dengan gagasan bahwa kurva hukum skala pada pra-pelatihan tidak otomatis berlanjut pada tugas hilir yang sempit \cite{kaplan2020scaling,hoffmann2022chinchilla}. Kapasitas tambahan tidak menambah informasi yang relevan ketika label biner, ambiguitas anotasi, dan panjang teks menjadi pembatas.
+
+Temuan ini bukan pembuktian bahwa hukum skala salah. Data uji dibatasi 500 ulasan per kelas, label berasal dari rekomendasi pengguna, dan hanya satu seed dipakai. Yang dapat dikatakan adalah bahwa pada kondisi tugas dan data ini, penambahan parameter dari 184 juta ke 421 juta tidak memberi manfaat terukur.
+
+\subsection{Hipotesis Model Keputusan}
+
+Hipotesis awal bahwa LaYA unggul karena arsitektur keputusannya tidak didukung pada akurasi. Meski demikian, penelitian ini tidak membuktikan bahwa kategori model keputusan gagal. Hanya satu model dari kategori itu yang diuji, tugasnya klasifikasi biner sederhana, dan latensi tidak diukur pada protokol yang sama. Pengembang LaYA sendiri melaporkan bahwa pada pertanyaan berlabel tunggal, pelatihan \emph{supervised soft cross-entropy} (0,790) setara atau lebih baik daripada tujuan RLCD (0,7715) \cite{nandakishor2026laya}. Hasil tersebut konsisten dengan temuan kami.
+
+Dengan demikian, keunggulan model keputusan lebih tepat dicari pada bentuk keluaran, jumlah pertanyaan yang dapat dijawab sekaligus, dan kemudahan integrasi, bukan pada akurasi klasifikasi biner. Klaim kategori perlu diuji dengan tugas yang benar-benar menuntut keputusan bertipe, misalnya ekstraksi beberapa atribut dari satu dokumen.
+
+\subsection{Overfitting dan Jumlah Epoch}
+
+Tidak ada indikasi \emph{overfitting} ekstrem karena model dievaluasi pada data eksternal, bukan data latih. Namun, tanpa kurva loss per epoch, derajat \emph{overfitting} tidak dapat diukur secara langsung. \emph{Fine-tuning} dua epoch pada 61.482 baris dengan \emph{learning rate} kecil adalah pengaturan yang relatif konservatif. Penyimpangan dari anjuran 50 sampai 100 epoch dijelaskan oleh karakter \emph{fine-tuning}, yang biasanya cukup dengan dua sampai lima epoch.
+
+\subsection{Ketidakseimbangan Kelas}
+
+Beberapa gim memiliki distribusi kelas yang timpang, misalnya Zenless Zone Zero dengan 500 ulasan positif berbanding 126 negatif, dan GTA VI dengan 166 berbanding 99. Macro-F1 dipilih untuk mengurangi bias kelas mayoritas. Meski begitu, kelas minoritas yang kecil membuat estimasi per gim berisik. Interval kepercayaan 95\% diperkirakan sekitar $\pm 5$ poin persentase pada $n=126$ dan $\pm 3$ poin pada $n=265$. Karena itu, selisih kecil antar model pada satu gim tidak dapat ditafsirkan tanpa uji statistik.
+
+\subsection{Teks Panjang}
+
+Panjang maksimum 256 token untuk baseline dan 512 token untuk LaYA memotong sebagian ulasan panjang. Informasi di luar batas tersebut hilang. Untuk ulasan gim yang rata-rata pendek, dampaknya kecil. Namun, ulasan yang berisi cerita panjang bisa kehilangan bagian penilaian di akhir, dan bagian itulah yang sering memuat kesimpulan penulis.
+
+\subsection{Derau Label}
+
+Seperti ditunjukkan pada Tabel~\ref{tab:contoh}, beberapa ulasan berlabel positif sebenarnya bernada negatif. Label berasal dari rekomendasi pengguna dan skor PlayStation Store, bukan anotasi ahli. Sarkasme, ulasan campuran, dan \emph{review bombing} tidak disaring. Pada GTA VI, 15 ulasan dengan rating 3 diberi label positif. Pada subset rating ekstrem dengan $n=250$, F1 LaYA mencapai 0,9833, jauh lebih tinggi daripada 0,9257 pada seluruh set. Selisih ini menunjukkan bahwa sebagian kesalahan model berasal dari label yang ambigu, bukan dari modelnya.
+
+\subsection{Pergeseran Domain}
+
+Tidak ada penurunan sistematis dari Steam ke PlayStation Store. Rata-rata GTA VI adalah 0,9189, sedangkan rata-rata 12 gim Steam adalah 0,9141. Efek platform jauh lebih kecil daripada efek judul gim, sehingga perbedaan komunitas dan genre lebih menentukan daripada perbedaan platform. Pola ini konsisten dengan literatur adaptasi domain, yang menekankan bahwa pergeseran distribusi antar-domain tidak selalu besar dan dapat dimitigasi dengan fitur yang bertahan lintas domain \cite{blitzer2007domain}.
+
+\subsection{Ancaman Validitas}
+
+Validitas internal terancam oleh empat hal. Pertama, hanya satu seed pelatihan yang dipakai, sehingga variasi inisialisasi tidak terukur. Kedua, presisi pelatihan berbeda antar model, yaitu FP32, FP16, dan bf16, sehingga perbandingan mengandung perancu kecil. Ketiga, pemotongan teks pada 256 atau 512 token menghilangkan sebagian konteks. Keempat, label berasal dari platform, bukan anotasi ahli, sehingga derau label tidak diketahui besarnya.
+
+Validitas eksternal terbatas pada 13 judul gim berbahasa Inggris yang dirilis 2026, ditambah GTA VI dari PlayStation Store. Genre, popularitas, dan budaya komunitas tidak dikontrol. Hanya satu platform non-Steam yang diuji. Hasil ini tidak otomatis berlaku untuk ulasan berbahasa Indonesia atau platform lain seperti Xbox dan Epic Games Store.
+
+Validitas konstruk juga perlu dicatat. Macro-F1 mengukur kecocokan dengan label platform, bukan kebenaran sentimen. Label rekomendasi Steam dan skor PlayStation Store adalah proksi yang tidak sama dengan penilaian manusia. Contoh pada Tabel~\ref{tab:contoh} menunjukkan ulasan yang isinya negatif tetapi berlabel positif. Pada kasus semacam ini, model yang ``salah'' menurut metrik justru benar secara semantik.
+
+Validitas kesimpulan statistik bergantung pada asumsi independensi blok. Tiga belas gim berbagi genre dan komunitas, sehingga uji Friedman dan permutasi hanya dapat diperlakukan sebagai bukti pendukung. Koreksi Holm bersifat konservatif, sedangkan \emph{bootstrap} meresampling gim, bukan ulasan. Intervalnya karena itu mencerminkan variasi antarjudul, bukan variasi pengambilan sampel ulasan. Interval yang lebar pada model teratas adalah konsekuensi jujur dari 13 blok.
+
+Mitigasi yang sudah dilakukan adalah uji eksternal \emph{held-out}, pemakaian Macro-F1 untuk ketidakseimbangan kelas, koreksi uji berganda, \emph{bootstrap} berpasangan, pelaporan \emph{effect size}, publikasi seluruh model termasuk hasil nol, dan penyimpanan prediksi mentah. Mitigasi yang belum dilakukan adalah pengulangan seed, anotasi manusia, stratifikasi genre, dan kalibrasi LaYA pada domain target.
+
+\subsection{Ringkasan Temuan}
+
+Empat pertanyaan penelitian dijawab sebagai berikut. Pertama, apakah LaYA unggul? Jawabannya tidak. LaYA memperoleh Macro-F1 0,9282, lebih rendah 0,009 dari DeBERTa-v3. Uji Holm belum memisahkan keduanya ($p=0{,}074$), tetapi \emph{bootstrap} berpasangan memberi $P(\text{DeBERTa} > \text{LaYA}) = 0{,}992$ dengan interval $[+0{,}002;+0{,}016]$. LaYA menang pada 2 dari 13 gim.
+
+Kedua, seberapa besar perbedaan antar model? Rentang rata-rata adalah 0,075 antara RoBERTa-large dan TF-IDF. Tiga model teratas hanya terpaut 0,009, sedangkan perbedaan antara model teratas dan dua model terbawah lebih besar dan signifikan setelah koreksi Holm.
+
+Ketiga, apakah model di atas 180 juta parameter konsisten lebih baik? Jawabannya tidak. LaYA dengan 421 juta parameter berada di bawah DeBERTa-v3 dengan 184 juta parameter, dan RoBERTa-large hanya unggul 0,0007 yang tidak signifikan. DistilRoBERTa dengan 82 juta parameter hanya tertinggal 0,024 dari puncak.
+
+Keempat, seberapa jauh perubahan dari Steam ke PlayStation Store? Tidak ada penurunan sistematis. Rata-rata GTA VI adalah 0,9189 berbanding 0,9141 pada gim Steam. Selisih per model berkisar dari $-0{,}013$ sampai $+0{,}043$, dengan TF-IDF justru paling tinggi pada GTA VI. Variasi antar judul gim, yang mencapai 0,106, jauh lebih besar daripada variasi antarplatform.
+
+Dengan demikian, hipotesis bahwa model keputusan System One unggul pada analisis sentimen tidak didukung pada metrik akurasi maupun efisiensi per parameter. Hasil ini bukan penolakan terhadap kategori model keputusan secara umum, melainkan bukti bahwa keunggulan arsitektur perlu dibuktikan per tugas dan per metrik.
+
+\section{Kesimpulan}
+
+Implementasi LaYA pada tugas analisis sentimen ulasan gim berhasil dijalankan dan dievaluasi pada 13 judul gim. LaYA mencapai Macro-F1 rata-rata 0,928 dan peringkat ketiga dari tujuh model. Hipotesis bahwa model keputusan System One unggul pada akurasi tidak didukung. LaYA tetap kompetitif dan memiliki keunggulan struktural berupa keluaran bertipe dalam satu lintasan maju, tetapi keunggulan tersebut tidak diikuti oleh akurasi atau efisiensi per parameter yang lebih baik.
+
+Analisis efisiensi memperjelas pilihan model. DeBERTa-v3 memberi akurasi tertinggi yang masih rasional, yaitu 0,937 dengan 184 juta parameter dan 12,0 ms per ulasan. DistilRoBERTa memberi kompromi terbaik antara ukuran dan akurasi, yaitu 0,913 dengan 82 juta parameter dan 4,4 ms per ulasan. RoBERTa-large tidak layak dipilih karena tambahan 12,6 ms per ulasan hanya menghasilkan 0,0007 Macro-F1. LaYA mencatat rasio efisiensi terendah, yaitu 0,220 per 100 juta parameter, dan waktu prediksi yang dilaporkan pengembang, 32,8 ms per pertanyaan, belum terbukti lebih murah daripada encoder yang lebih kecil.
+
+Perbaikan yang disarankan untuk penelitian lanjutan adalah pengulangan pelatihan dengan beberapa seed, anotasi manusia pada subset uji untuk mengukur derau label dan kesepakatan antar-anotator, penyimpanan riwayat loss per epoch, ablasi panjang maksimum, pengukuran latensi LaYA pada protokol yang sama dengan baseline, serta pengukuran biaya per keputusan ketika satu dokumen memuat beberapa pertanyaan sekaligus.
+
+\begin{thebibliography}{20}
+
+\bibitem{devlin2019bert}
+J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, ``BERT: Pre-training of deep bidirectional transformers for language understanding,'' in \emph{Proc. NAACL-HLT}, 2019. arXiv:1810.04805.
+
+\bibitem{liu2019roberta}
+Y. Liu, M. Ott, N. Goyal, \emph{et al.}, ``RoBERTa: A robustly optimized BERT pretraining approach,'' \emph{arXiv:1907.11692}, 2019.
+
+\bibitem{sanh2019distilbert}
+V. Sanh, L. Debut, J. Chaumond, and T. Wolf, ``DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter,'' \emph{arXiv:1910.01108}, 2019.
+
+\bibitem{he2021debertav3}
+P. He, J. Gao, and W. Chen, ``DeBERTaV3: Improving DeBERTa using ELECTRA-style pre-training with gradient-disentangled embedding sharing,'' \emph{arXiv:2111.09543}, 2021.
+
+\bibitem{warner2024modernbert}
+B. Warner, A. Chaffin, B. Clavi\'e, \emph{et al.}, ``Smarter, better, faster, longer: A modern bidirectional encoder for fast, memory efficient, and long context finetuning and inference,'' \emph{arXiv:2412.13663}, 2024.
+
+\bibitem{distilrobertaCard}
+Hugging Face, ``Model card for DistilRoBERTa base,'' \url{https://huggingface.co/distilbert/distilroberta-base}, accessed Dec. 7, 2026.
+
+\bibitem{nandakishor2026laya}
+M. Nandakishor and M. Anjali, ``From Laya to Vega: Open non-autoregressive decision models with calibrated probabilities,'' \emph{Preprints}, 2026, doi: 10.20944/preprints202611.0781.v1.
+
+\bibitem{nazir2026jev}
+T. Nazir, ``Jev and the emergence of System One decision models: A structured review,'' SSRN, 2026.
+
+\bibitem{salton1988term}
+G. Salton and C. Buckley, ``Term-weighting approaches in automatic text retrieval,'' \emph{Information Processing \& Management}, vol. 24, no. 5, pp. 513--523, 1988.
+
+\bibitem{pedregosa2011sklearn}
+F. Pedregosa, G. Varoquaux, A. Gramfort, \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{Journal of Machine Learning Research}, vol. 12, pp. 2825--2830, 2011.
+
+\bibitem{fountain2025steam}
+D. Fountain, \emph{The Steam Dataset 2025: A Large-Scale, Multi-Modal Dataset of the Steam Gaming Platform}. Zenodo, 2025, doi: 10.5281/zenodo.17286923.
+
+\bibitem{poddar2026crm}
+S. Poddar, A. Deepansh, and G. Poornalatha, ``Leveraging sentiment analysis of consumer feedback for data-driven CRM in digital game ecosystems,'' \emph{IEEE Access}, 2026, doi: 10.1109/ACCESS.2026.3668801.
+
+\bibitem{priambodo2026steam}
+M. P. Priambodo, A. Doewes, and A. Rohmadi, ``Forecasting user perception of Steam game reviews across multiple genres: A BERT sentiment-topic framework with topic attribution,'' \emph{Journal of Embedded System Security and Intelligent Systems}, vol. 7, no. 3, pp. 275--291, 2026.
+
+\bibitem{kaplan2020scaling}
+J. Kaplan, S. McCandlish, T. Henighan, \emph{et al.}, ``Scaling laws for neural language models,'' \emph{arXiv:2001.08361}, 2020.
+
+\bibitem{hoffmann2022chinchilla}
+J. Hoffmann, S. Borgeaud, A. Mensch, \emph{et al.}, ``Training compute-optimal large language models,'' \emph{arXiv:2203.15556}, 2022.
+
+\bibitem{blitzer2007domain}
+J. Blitzer, R. McDonald, and F. Pereira, ``Biographies, Bollywood, boom-boxes and blenders: Domain adaptation for sentiment classification,'' in \emph{Proc. 45th Annual Meeting of the ACL}, 2007.
+
+\end{thebibliography}
+
+\input{appendix_tugas}
+
+\end{document}

@@ -1,0 +1,33 @@
+# Bobot model (ratusan MB - 1,4 GB per berkas, melewati batas 100 MB GitHub)
+baseline/models/
+laya/sentiment_laya_outputs/model/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+
+# PDF referensi (hak cipta pihak ketiga)
+refrensi/
+
+# Berkas build LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Python / notebook
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db

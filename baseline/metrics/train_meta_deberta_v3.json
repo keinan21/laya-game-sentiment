@@ -1,0 +1,27 @@
+{
+  "model_key": "deberta_v3",
+  "display": "DeBERTa-v3-base",
+  "hf_name": "microsoft/deberta-v3-base",
+  "status": "ok",
+  "params_m_nominal": 86.0,
+  "params_actual": 184423682,
+  "train_time_sec": 4863.595365047455,
+  "epochs": 2,
+  "max_len": 256,
+  "fp16": false,
+  "learning_rate": 2e-05,
+  "per_device_batch": 8,
+  "grad_accum": 4,
+  "effective_batch": 64,
+  "num_gpus": 2,
+  "oom_retry": false,
+  "val_loss": 0.3770906329154968,
+  "val_accuracy": 0.9314988290398126,
+  "val_macro_f1": 0.9314683837408366,
+  "model_size_mb": 711.4989519119263,
+  "gpu_names": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "trained_at_utc": "2026-12-06T09:21:52Z"
+}

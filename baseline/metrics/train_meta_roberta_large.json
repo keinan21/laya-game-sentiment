@@ -1,0 +1,27 @@
+{
+  "model_key": "roberta_large",
+  "display": "RoBERTa-large",
+  "hf_name": "roberta-large",
+  "status": "ok",
+  "params_m_nominal": 355.0,
+  "params_actual": 355361794,
+  "train_time_sec": 5033.335919141769,
+  "epochs": 2,
+  "max_len": 256,
+  "fp16": true,
+  "learning_rate": 1e-05,
+  "per_device_batch": 8,
+  "grad_accum": 4,
+  "effective_batch": 64,
+  "num_gpus": 2,
+  "oom_retry": false,
+  "val_loss": 0.3533508777618408,
+  "val_accuracy": 0.9310597189695551,
+  "val_macro_f1": 0.9310311702429113,
+  "model_size_mb": 1359.0386247634888,
+  "gpu_names": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "trained_at_utc": "2026-12-06T11:12:00Z"
+}

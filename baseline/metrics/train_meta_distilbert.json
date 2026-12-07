@@ -1,0 +1,27 @@
+{
+  "model_key": "distilbert",
+  "display": "DistilBERT",
+  "hf_name": "distilbert-base-uncased",
+  "status": "ok",
+  "params_m_nominal": 66.0,
+  "params_actual": 66955010,
+  "train_time_sec": 627.1207683086395,
+  "epochs": 2,
+  "max_len": 256,
+  "fp16": true,
+  "learning_rate": 2e-05,
+  "per_device_batch": 16,
+  "grad_accum": 2,
+  "effective_batch": 64,
+  "num_gpus": 2,
+  "oom_retry": false,
+  "val_loss": 0.4671979546546936,
+  "val_accuracy": 0.9036885245901639,
+  "val_macro_f1": 0.903660751543929,
+  "model_size_mb": 256.10453510284424,
+  "gpu_names": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "trained_at_utc": "2026-12-06T07:46:41Z"
+}

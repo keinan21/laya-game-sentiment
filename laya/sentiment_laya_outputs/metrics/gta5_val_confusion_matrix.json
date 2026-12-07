@@ -1,0 +1,16 @@
+{
+  "labels": [
+    "negative",
+    "positive"
+  ],
+  "confusion_matrix": [
+    [
+      888,
+      49
+    ],
+    [
+      18,
+      708
+    ]
+  ]
+}

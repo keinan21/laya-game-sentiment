@@ -1,0 +1,10 @@
+{
+  "steam2025_per_class_target": 30000,
+  "steam2025_sampled_pos": 30000,
+  "steam2025_sampled_neg": 30000,
+  "gta5_pos": 4977,
+  "gta5_neg": 4985,
+  "combined_total": 68314,
+  "train_rows": 61482,
+  "val_rows": 6832
+}

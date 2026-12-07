@@ -1,0 +1,1090 @@
+{
+  "run_name": "20261206_073404",
+  "created_utc": "2026-12-06T07:34:04Z",
+  "notebook": "Baseline sentiment comparison (Steam -> GTA VI)",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "datasets": "4.8.5",
+    "sklearn": "1.6.1",
+    "gpu_count": 2,
+    "gpu_names": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "kaggle": true
+  },
+  "data": {
+    "reconstructed_from_combined": false,
+    "files": {
+      "train": {
+        "path": "/kaggle/input/datasets/muhammadyusufsintara/dataset-gta/combined_steam2025_gta5_train.csv",
+        "rows": 61482,
+        "sha256": "20c5d816a85805b8e483f177bd96c13769bf9245539efc8e715e8e2ab9864c95",
+        "semantic_sha256": "1f8b40e445b64c648b57b636080415aafd1805aa64ad73c9107501d84be05b4c",
+        "match": "semantic",
+        "label_counts": {
+          "negative": 31217,
+          "positive": 30265
+        }
+      },
+      "val": {
+        "path": "/kaggle/input/datasets/muhammadyusufsintara/dataset-gta/combined_steam2025_gta5_validation.csv",
+        "rows": 6832,
+        "sha256": "5bfd303548bc0ef773c4ee011b425584bae987caee1877b80230ed1591e5d3db",
+        "semantic_sha256": "84edcd7698595c514da114ef3f923bf2b65767c428c1dbb7df46aaaf92a74781",
+        "match": "semantic",
+        "label_counts": {
+          "negative": 3469,
+          "positive": 3363
+        }
+      },
+      "gta6": {
+        "path": "/kaggle/input/datasets/muhammadyusufsintara/dataset-gta/gta6_psstore_test.csv",
+        "rows": 265,
+        "sha256": "c50931d107d9292badb1bf90f215a17fdfdbb14a912499e679d8e0b9da7758d3",
+        "semantic_sha256": "e36920b9aeb77ce68eb10d86cdf63eb9c8f1c3d25aab1ae78ffe75602deabf13",
+        "match": "semantic",
+        "label_counts": {
+          "positive": 166,
+          "negative": 99
+        }
+      }
+    },
+    "expected": {
+      "rows": {
+        "train": 61482,
+        "val": 6832,
+        "gta6": 265,
+        "combined": 68314
+      },
+      "labels": {
+        "train": {
+          "negative": 31217,
+          "positive": 30265
+        },
+        "val": {
+          "negative": 3469,
+          "positive": 3363
+        },
+        "gta6": {
+          "negative": 99,
+          "positive": 166
+        }
+      },
+      "sha256": {
+        "train": "259ce6303f5d283de8aab7dc868fefe9f681d1354af7b33cba22ba3235dfe800",
+        "val": "d7c3c239ddff25eeb16218d505b7a0ba87709f5b19fd4cb1b40f6ebaebd486e4",
+        "gta6": "24ea7c87eb9857d63600a7e2d4c474ab79c326aa6425a97e33fcf3c40d1c2edf"
+      },
+      "semantic_sha256": {
+        "train": "1f8b40e445b64c648b57b636080415aafd1805aa64ad73c9107501d84be05b4c",
+        "val": "84edcd7698595c514da114ef3f923bf2b65767c428c1dbb7df46aaaf92a74781",
+        "gta6": "e36920b9aeb77ce68eb10d86cdf63eb9c8f1c3d25aab1ae78ffe75602deabf13"
+      }
+    },
+    "text_overlap": {
+      "train_val": 0,
+      "train_gta6": 0,
+      "val_gta6": 0
+    },
+    "char_length_stats": {
+      "train": {
+        "mean": 465.8089034188868,
+        "median": 203.0,
+        "p90": 1126.0,
+        "p99": 4098.710000000021,
+        "max": 8000,
+        "pct_over_1000_chars": 11.652190885137113
+      },
+      "val": {
+        "mean": 455.4184718969555,
+        "median": 195.0,
+        "p90": 1096.9000000000005,
+        "p99": 3891.519999999997,
+        "max": 8000,
+        "pct_over_1000_chars": 11.138758782201405
+      },
+      "gta6": {
+        "mean": 393.06037735849054,
+        "median": 196.0,
+        "p90": 995.5999999999999,
+        "p99": 2959.880000000018,
+        "max": 4024,
+        "pct_over_1000_chars": 9.811320754716983
+      }
+    },
+    "gta6_rating_vs_sentiment": {
+      "1": {
+        "negative": 71,
+        "positive": 0
+      },
+      "2": {
+        "negative": 28,
+        "positive": 0
+      },
+      "3": {
+        "negative": 0,
+        "positive": 15
+      },
+      "4": {
+        "negative": 0,
+        "positive": 6
+      },
+      "5": {
+        "negative": 0,
+        "positive": 145
+      }
+    }
+  },
+  "config": {
+    "seed": 42,
+    "epochs": 2,
+    "max_len": 256,
+    "fp16_default": true,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.06,
+    "effective_batch": 64,
+    "num_gpus": 2,
+    "checkpoint_metric": "macro_f1"
+  },
+  "models": {
+    "distilbert": {
+      "display": "DistilBERT",
+      "hf_name": "distilbert-base-uncased",
+      "params_m": 66.0,
+      "per_device": 16,
+      "grad_accum": 2,
+      "lr": 2e-05,
+      "use_fp16": true,
+      "effective_batch": 64,
+      "fp16": true
+    },
+    "distilroberta": {
+      "display": "DistilRoBERTa",
+      "hf_name": "distilroberta-base",
+      "params_m": 82.0,
+      "per_device": 16,
+      "grad_accum": 2,
+      "lr": 2e-05,
+      "use_fp16": true,
+      "effective_batch": 64,
+      "fp16": true
+    },
+    "deberta_v3": {
+      "display": "DeBERTa-v3-base",
+      "hf_name": "microsoft/deberta-v3-base",
+      "params_m": 86.0,
+      "per_device": 8,
+      "grad_accum": 4,
+      "lr": 2e-05,
+      "use_fp16": false,
+      "effective_batch": 64,
+      "fp16": false
+    },
+    "roberta_base": {
+      "display": "RoBERTa-base",
+      "hf_name": "roberta-base",
+      "params_m": 125.0,
+      "per_device": 16,
+      "grad_accum": 2,
+      "lr": 2e-05,
+      "use_fp16": true,
+      "effective_batch": 64,
+      "fp16": true
+    },
+    "roberta_large": {
+      "display": "RoBERTa-large",
+      "hf_name": "roberta-large",
+      "params_m": 355.0,
+      "per_device": 8,
+      "grad_accum": 4,
+      "lr": 1e-05,
+      "use_fp16": true,
+      "effective_batch": 64,
+      "fp16": true
+    }
+  },
+  "timings_sec": {
+    "tfidf": 64.73082661628723,
+    "distilbert": 627.1207683086395,
+    "distilroberta": 690.7806544303894,
+    "deberta_v3": 4863.595365047455,
+    "roberta_base": 1279.8386516571045,
+    "roberta_large": 5033.335919141769
+  },
+  "completed_utc": "2026-12-06T11:25:28Z",
+  "inference_times_sec": {
+    "tfidf": 7.65269923210144,
+    "distilbert": 33.53876829147339,
+    "distilroberta": 31.541618824005127,
+    "deberta_v3": 84.90848112106323,
+    "roberta_base": 58.95655393600464,
+    "roberta_large": 174.25605130195618
+  },
+  "results": {
+    "tfidf": {
+      "model_key": "tfidf",
+      "display": "TF-IDF + LogReg",
+      "status": "ok",
+      "val": {
+        "n": 6832,
+        "accuracy": 0.8811475409836066,
+        "macro_precision": 0.8812188974192754,
+        "macro_recall": 0.8810280632666186,
+        "macro_f1": 0.8810932388935373,
+        "per_class": {
+          "negative": {
+            "precision": 0.8785978911370761,
+            "recall": 0.8887287402709715,
+            "f1": 0.883634279163084,
+            "support": 3469
+          },
+          "positive": {
+            "precision": 0.8838399037014746,
+            "recall": 0.8733273862622658,
+            "f1": 0.8785521986239905,
+            "support": 3363
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "positive"
+          ],
+          "matrix": [
+            [
+              3083,
+              386
+            ],
+            [
+              426,
+              2937
+            ]
+          ]
+        }
+      },
+      "gta6": {
+        "n": 265,
+        "accuracy": 0.9056603773584906,
+        "macro_precision": 0.8955707282913166,
+        "macro_recall": 0.9124680540343191,
+        "macro_f1": 0.9015733408608062,
+        "per_class": {
+          "negative": {
+            "precision": 0.8303571428571429,
+            "recall": 0.9393939393939394,
+            "f1": 0.8815165876777251,
+            "support": 99
+          },
+          "positive": {
+            "precision": 0.9607843137254902,
+            "recall": 0.8855421686746988,
+            "f1": 0.9216300940438872,
+            "support": 166
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "positive"
+          ],
+          "matrix": [
+            [
+              93,
+              6
+            ],
+            [
+              19,
+              147
+            ]
+          ]
+        }
+      },
+      "inference_time_sec": 7.65269923210144,
+      "inference_time_includes_model_load": false,
+      "train_meta": {
+        "model_key": "tfidf",
+        "display": "TF-IDF + LogReg",
+        "status": "ok",
+        "train_time_sec": 64.73082661628723,
+        "model_size_mb": 8.781123161315918,
+        "n_features_word": 300000,
+        "n_features_char": 193890,
+        "n_features_total": 493890,
+        "config": {
+          "word_ngram": [
+            1,
+            2
+          ],
+          "word_min_df": 2,
+          "word_max_features": 300000,
+          "char_analyzer": "char_wb",
+          "char_ngram": [
+            3,
+            5
+          ],
+          "char_min_df": 3,
+          "char_max_features": 200000,
+          "C": 1.0,
+          "class_weight": "balanced",
+          "solver": "liblinear",
+          "max_iter": 2000
+        },
+        "trained_at_utc": "2026-12-06T07:35:19Z"
+      },
+      "prediction_files": {
+        "val": "/kaggle/working/baseline_outputs/predictions/pred_val_tfidf.csv",
+        "gta6": "/kaggle/working/baseline_outputs/predictions/pred_gta6_tfidf.csv"
+      },
+      "prediction_columns": [
+        "prediction",
+        "confidence",
+        "prob_neg",
+        "prob_pos",
+        "model"
+      ],
+      "generated_at_utc": "2026-12-06T11:18:56Z"
+    },
+    "distilbert": {
+      "model_key": "distilbert",
+      "display": "DistilBERT",
+      "status": "ok",
+      "val": {
+        "n": 6832,
+        "accuracy": 0.9036885245901639,
+        "macro_precision": 0.9036827586455206,
+        "macro_recall": 0.9036426196016594,
+        "macro_f1": 0.903660751543929,
+        "per_class": {
+          "negative": {
+            "precision": 0.9039954009772924,
+            "recall": 0.9066013260305563,
+            "f1": 0.9052964881980426,
+            "support": 3469
+          },
+          "positive": {
+            "precision": 0.9033701163137489,
+            "recall": 0.9006839131727624,
+            "f1": 0.9020250148898153,
+            "support": 3363
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "positive"
+          ],
+          "matrix": [
+            [
+              3145,
+              324
+            ],
+            [
+              334,
+              3029
+            ]
+          ]
+        }
+      },
+      "gta6": {
+        "n": 265,
+        "accuracy": 0.909433962264151,
+        "macro_precision": 0.9014864554637282,
+        "macro_recall": 0.9256723865157601,
+        "macro_f1": 0.9067448680351906,
+        "per_class": {
+          "negative": {
+            "precision": 0.8099173553719008,
+            "recall": 0.98989898989899,
+            "f1": 0.8909090909090909,
+            "support": 99
+          },
+          "positive": {
+            "precision": 0.9930555555555556,
+            "recall": 0.8614457831325302,
+            "f1": 0.9225806451612903,
+            "support": 166
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "positive"
+          ],
+          "matrix": [
+            [
+              98,
+              1
+            ],
+            [
+              23,
+              143
+            ]
+          ]
+        }
+      },
+      "inference_time_sec": 33.53876829147339,
+      "inference_time_includes_model_load": true,
+      "train_meta": {
+        "model_key": "distilbert",
+        "display": "DistilBERT",
+        "hf_name": "distilbert-base-uncased",
+        "status": "ok",
+        "params_m_nominal": 66.0,
+        "params_actual": 66955010,
+        "train_time_sec": 627.1207683086395,
+        "epochs": 2,
+        "max_len": 256,
+        "fp16": true,
+        "learning_rate": 2e-05,
+        "per_device_batch": 16,
+        "grad_accum": 2,
+        "effective_batch": 64,
+        "num_gpus": 2,
+        "oom_retry": false,
+        "val_loss": 0.4671979546546936,
+        "val_accuracy": 0.9036885245901639,
+        "val_macro_f1": 0.903660751543929,
+        "model_size_mb": 256.10453510284424,
+        "gpu_names": [
+          "Tesla T4",
+          "Tesla T4"
+        ],
+        "trained_at_utc": "2026-12-06T07:46:41Z"
+      },
+      "prediction_files": {
+        "val": "/kaggle/working/baseline_outputs/predictions/pred_val_distilbert.csv",
+        "gta6": "/kaggle/working/baseline_outputs/predictions/pred_gta6_distilbert.csv"
+      },
+      "prediction_columns": [
+        "prediction",
+        "confidence",
+        "prob_neg",
+        "prob_pos",
+        "model"
+      ],
+      "generated_at_utc": "2026-12-06T11:19:30Z"
+    },
+    "distilroberta": {
+      "model_key": "distilroberta",
+      "display": "DistilRoBERTa",
+      "status": "ok",
+      "val": {
+        "n": 6832,
+        "accuracy": 0.9118852459016393,
+        "macro_precision": 0.9119709453273903,
+        "macro_recall": 0.9117777122325629,
+        "macro_f1": 0.9118460833589395,
+        "per_class": {
+          "negative": {
+            "precision": 0.9087539207299686,
+            "recall": 0.9187085615451138,
+            "f1": 0.913704128440367,
+            "support": 3469
+          },
+          "positive": {
+            "precision": 0.915187969924812,
+            "recall": 0.9048468629200119,
+            "f1": 0.909988038277512,
+            "support": 3363
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "positive"
+          ],
+          "matrix": [
+            [
+              3187,
+              282
+            ],
+            [
+              320,
+              3043
+            ]
+          ]
+        }
+      },
+      "gta6": {
+        "n": 265,
+        "accuracy": 0.9245283018867925,
+        "macro_precision": 0.915072463768116,
+        "macro_recall": 0.9356821224291103,
+        "macro_f1": 0.92162545841713,
+        "per_class": {
+          "negative": {
+            "precision": 0.8434782608695652,
+            "recall": 0.9797979797979798,
+            "f1": 0.9065420560747663,
+            "support": 99
+          },
+          "positive": {
+            "precision": 0.9866666666666667,
+            "recall": 0.891566265060241,
+            "f1": 0.9367088607594937,
+            "support": 166
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "positive"
+          ],
+          "matrix": [
+            [
+              97,
+              2
+            ],
+            [
+              18,
+              148
+            ]
+          ]
+        }
+      },
+      "inference_time_sec": 31.541618824005127,
+      "inference_time_includes_model_load": true,
+      "train_meta": {
+        "model_key": "distilroberta",
+        "display": "DistilRoBERTa",
+        "hf_name": "distilroberta-base",
+        "status": "ok",
+        "params_m_nominal": 82.0,
+        "params_actual": 82119938,
+        "train_time_sec": 690.7806544303894,
+        "epochs": 2,
+        "max_len": 256,
+        "fp16": true,
+        "learning_rate": 2e-05,
+        "per_device_batch": 16,
+        "grad_accum": 2,
+        "effective_batch": 64,
+        "num_gpus": 2,
+        "oom_retry": false,
+        "val_loss": 0.4408527910709381,
+        "val_accuracy": 0.9118852459016393,
+        "val_macro_f1": 0.9118460833589395,
+        "model_size_mb": 316.66960430145264,
+        "gpu_names": [
+          "Tesla T4",
+          "Tesla T4"
+        ],
+        "trained_at_utc": "2026-12-06T07:59:02Z"
+      },
+      "prediction_files": {
+        "val": "/kaggle/working/baseline_outputs/predictions/pred_val_distilroberta.csv",
+        "gta6": "/kaggle/working/baseline_outputs/predictions/pred_gta6_distilroberta.csv"
+      },
+      "prediction_columns": [
+        "prediction",
+        "confidence",
+        "prob_neg",
+        "prob_pos",
+        "model"
+      ],
+      "generated_at_utc": "2026-12-06T11:20:02Z"
+    },
+    "deberta_v3": {
+      "model_key": "deberta_v3",
+      "display": "DeBERTa-v3-base",
+      "status": "ok",
+      "val": {
+        "n": 6832,
+        "accuracy": 0.9314988290398126,
+        "macro_precision": 0.9315984572208966,
+        "macro_recall": 0.931396017931045,
+        "macro_f1": 0.9314683837408366,
+        "per_class": {
+          "negative": {
+            "precision": 0.9278585685771314,
+            "recall": 0.9380224848659556,
+            "f1": 0.9329128440366973,
+            "support": 3469
+          },
+          "positive": {
+            "precision": 0.9353383458646617,
+            "recall": 0.9247695509961344,
+            "f1": 0.9300239234449761,
+            "support": 3363
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "positive"
+          ],
+          "matrix": [
+            [
+              3254,
+              215
+            ],
+            [
+              253,
+              3110
+            ]
+          ]
+        }
+      },
+      "gta6": {
+        "n": 265,
+        "accuracy": 0.9358490566037736,
+        "macro_precision": 0.926499766573296,
+        "macro_recall": 0.9447182670074237,
+        "macro_f1": 0.9330698717853482,
+        "per_class": {
+          "negative": {
+            "precision": 0.8660714285714286,
+            "recall": 0.9797979797979798,
+            "f1": 0.919431279620853,
+            "support": 99
+          },
+          "positive": {
+            "precision": 0.9869281045751634,
+            "recall": 0.9096385542168675,
+            "f1": 0.9467084639498433,
+            "support": 166
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "positive"
+          ],
+          "matrix": [
+            [
+              97,
+              2
+            ],
+            [
+              15,
+              151
+            ]
+          ]
+        }
+      },
+      "inference_time_sec": 84.90848112106323,
+      "inference_time_includes_model_load": true,
+      "train_meta": {
+        "model_key": "deberta_v3",
+        "display": "DeBERTa-v3-base",
+        "hf_name": "microsoft/deberta-v3-base",
+        "status": "ok",
+        "params_m_nominal": 86.0,
+        "params_actual": 184423682,
+        "train_time_sec": 4863.595365047455,
+        "epochs": 2,
+        "max_len": 256,
+        "fp16": false,
+        "learning_rate": 2e-05,
+        "per_device_batch": 8,
+        "grad_accum": 4,
+        "effective_batch": 64,
+        "num_gpus": 2,
+        "oom_retry": false,
+        "val_loss": 0.3770906329154968,
+        "val_accuracy": 0.9314988290398126,
+        "val_macro_f1": 0.9314683837408366,
+        "model_size_mb": 711.4989519119263,
+        "gpu_names": [
+          "Tesla T4",
+          "Tesla T4"
+        ],
+        "trained_at_utc": "2026-12-06T09:21:52Z"
+      },
+      "prediction_files": {
+        "val": "/kaggle/working/baseline_outputs/predictions/pred_val_deberta_v3.csv",
+        "gta6": "/kaggle/working/baseline_outputs/predictions/pred_gta6_deberta_v3.csv"
+      },
+      "prediction_columns": [
+        "prediction",
+        "confidence",
+        "prob_neg",
+        "prob_pos",
+        "model"
+      ],
+      "generated_at_utc": "2026-12-06T11:21:28Z"
+    },
+    "roberta_base": {
+      "model_key": "roberta_base",
+      "display": "RoBERTa-base",
+      "status": "ok",
+      "val": {
+        "n": 6832,
+        "accuracy": 0.9211065573770492,
+        "macro_precision": 0.9212714727110214,
+        "macro_recall": 0.9209671713619642,
+        "macro_f1": 0.921063803576275,
+        "per_class": {
+          "negative": {
+            "precision": 0.9159568427030097,
+            "recall": 0.9299509945229173,
+            "f1": 0.922900872550422,
+            "support": 3469
+          },
+          "positive": {
+            "precision": 0.9265861027190332,
+            "recall": 0.911983348201011,
+            "f1": 0.919226734602128,
+            "support": 3363
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "positive"
+          ],
+          "matrix": [
+            [
+              3226,
+              243
+            ],
+            [
+              296,
+              3067
+            ]
+          ]
+        }
+      },
+      "gta6": {
+        "n": 265,
+        "accuracy": 0.9207547169811321,
+        "macro_precision": 0.9118528767439179,
+        "macro_recall": 0.9347085310940733,
+        "macro_f1": 0.9180665773472122,
+        "per_class": {
+          "negative": {
+            "precision": 0.8305084745762712,
+            "recall": 0.98989898989899,
+            "f1": 0.9032258064516129,
+            "support": 99
+          },
+          "positive": {
+            "precision": 0.9931972789115646,
+            "recall": 0.8795180722891566,
+            "f1": 0.9329073482428115,
+            "support": 166
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "positive"
+          ],
+          "matrix": [
+            [
+              98,
+              1
+            ],
+            [
+              20,
+              146
+            ]
+          ]
+        }
+      },
+      "inference_time_sec": 58.95655393600464,
+      "inference_time_includes_model_load": true,
+      "train_meta": {
+        "model_key": "roberta_base",
+        "display": "RoBERTa-base",
+        "hf_name": "roberta-base",
+        "status": "ok",
+        "params_m_nominal": 125.0,
+        "params_actual": 124647170,
+        "train_time_sec": 1279.8386516571045,
+        "epochs": 2,
+        "max_len": 256,
+        "fp16": true,
+        "learning_rate": 2e-05,
+        "per_device_batch": 16,
+        "grad_accum": 2,
+        "effective_batch": 64,
+        "num_gpus": 2,
+        "oom_retry": false,
+        "val_loss": 0.40398159623146057,
+        "val_accuracy": 0.9211065573770492,
+        "val_macro_f1": 0.921063803576275,
+        "model_size_mb": 478.9091987609863,
+        "gpu_names": [
+          "Tesla T4",
+          "Tesla T4"
+        ],
+        "trained_at_utc": "2026-12-06T09:44:32Z"
+      },
+      "prediction_files": {
+        "val": "/kaggle/working/baseline_outputs/predictions/pred_val_roberta_base.csv",
+        "gta6": "/kaggle/working/baseline_outputs/predictions/pred_gta6_roberta_base.csv"
+      },
+      "prediction_columns": [
+        "prediction",
+        "confidence",
+        "prob_neg",
+        "prob_pos",
+        "model"
+      ],
+      "generated_at_utc": "2026-12-06T11:22:27Z"
+    },
+    "roberta_large": {
+      "model_key": "roberta_large",
+      "display": "RoBERTa-large",
+      "status": "ok",
+      "val": {
+        "n": 6832,
+        "accuracy": 0.9310597189695551,
+        "macro_precision": 0.9311376767972999,
+        "macro_recall": 0.9309681596832298,
+        "macro_f1": 0.9310311702429113,
+        "per_class": {
+          "negative": {
+            "precision": 0.9280411193603655,
+            "recall": 0.9368694148169501,
+            "f1": 0.9324343709654282,
+            "support": 3469
+          },
+          "positive": {
+            "precision": 0.9342342342342342,
+            "recall": 0.9250669045495094,
+            "f1": 0.9296279695203944,
+            "support": 3363
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "positive"
+          ],
+          "matrix": [
+            [
+              3250,
+              219
+            ],
+            [
+              252,
+              3111
+            ]
+          ]
+        }
+      },
+      "gta6": {
+        "n": 265,
+        "accuracy": 0.9283018867924528,
+        "macro_precision": 0.9188160799349367,
+        "macro_recall": 0.9386941706218814,
+        "macro_f1": 0.9254306067741889,
+        "per_class": {
+          "negative": {
+            "precision": 0.8508771929824561,
+            "recall": 0.9797979797979798,
+            "f1": 0.9107981220657277,
+            "support": 99
+          },
+          "positive": {
+            "precision": 0.9867549668874173,
+            "recall": 0.8975903614457831,
+            "f1": 0.9400630914826499,
+            "support": 166
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "positive"
+          ],
+          "matrix": [
+            [
+              97,
+              2
+            ],
+            [
+              17,
+              149
+            ]
+          ]
+        }
+      },
+      "inference_time_sec": 174.25605130195618,
+      "inference_time_includes_model_load": true,
+      "train_meta": {
+        "model_key": "roberta_large",
+        "display": "RoBERTa-large",
+        "hf_name": "roberta-large",
+        "status": "ok",
+        "params_m_nominal": 355.0,
+        "params_actual": 355361794,
+        "train_time_sec": 5033.335919141769,
+        "epochs": 2,
+        "max_len": 256,
+        "fp16": true,
+        "learning_rate": 1e-05,
+        "per_device_batch": 8,
+        "grad_accum": 4,
+        "effective_batch": 64,
+        "num_gpus": 2,
+        "oom_retry": false,
+        "val_loss": 0.3533508777618408,
+        "val_accuracy": 0.9310597189695551,
+        "val_macro_f1": 0.9310311702429113,
+        "model_size_mb": 1359.0386247634888,
+        "gpu_names": [
+          "Tesla T4",
+          "Tesla T4"
+        ],
+        "trained_at_utc": "2026-12-06T11:12:00Z"
+      },
+      "prediction_files": {
+        "val": "/kaggle/working/baseline_outputs/predictions/pred_val_roberta_large.csv",
+        "gta6": "/kaggle/working/baseline_outputs/predictions/pred_gta6_roberta_large.csv"
+      },
+      "prediction_columns": [
+        "prediction",
+        "confidence",
+        "prob_neg",
+        "prob_pos",
+        "model"
+      ],
+      "generated_at_utc": "2026-12-06T11:25:22Z"
+    }
+  },
+  "final_table": [
+    {
+      "key": "laya",
+      "Model": "LaYA (ModernBERT-large + head)",
+      "Params (M)": 421.0,
+      "Val Macro-F1": 0.93,
+      "GTA6 Macro-F1": 0.9257,
+      "GTA6 Acc": 0.9283,
+      "Δ GTA6 vs LaYA (pp)": 0.0,
+      "Train (min)": 204.0,
+      "Size (MiB)": 808.0,
+      "Eff. Batch": 64,
+      "Notes": "Referensi LaYA; max_len=512; 400 baris kalibrasi dipisah dari train"
+    },
+    {
+      "key": "roberta_large",
+      "Model": "RoBERTa-large",
+      "Params (M)": 355.0,
+      "Val Macro-F1": 0.9310311702429113,
+      "GTA6 Macro-F1": 0.9254306067741889,
+      "GTA6 Acc": 0.9283018867924528,
+      "Δ GTA6 vs LaYA (pp)": -0.02693932258110987,
+      "Train (min)": 83.88893198569616,
+      "Size (MiB)": 1359.0386247634888,
+      "Eff. Batch": 64,
+      "Notes": "max_len=256; 2 epoch; fp16; size-matched comparator (355M vs 421M)"
+    },
+    {
+      "key": "roberta_base",
+      "Model": "RoBERTa-base",
+      "Params (M)": 125.0,
+      "Val Macro-F1": 0.921063803576275,
+      "GTA6 Macro-F1": 0.9180665773472122,
+      "GTA6 Acc": 0.9207547169811321,
+      "Δ GTA6 vs LaYA (pp)": -0.7633422652787769,
+      "Train (min)": 21.330644194285075,
+      "Size (MiB)": 478.9091987609863,
+      "Eff. Batch": 64,
+      "Notes": "max_len=256; 2 epoch; fp16"
+    },
+    {
+      "key": "deberta_v3",
+      "Model": "DeBERTa-v3-base",
+      "Params (M)": 86.0,
+      "Val Macro-F1": 0.9314683837408366,
+      "GTA6 Macro-F1": 0.9330698717853482,
+      "GTA6 Acc": 0.9358490566037736,
+      "Δ GTA6 vs LaYA (pp)": 0.7369871785348203,
+      "Train (min)": 81.05992275079092,
+      "Size (MiB)": 711.4989519119263,
+      "Eff. Batch": 64,
+      "Notes": "max_len=256; 2 epoch; fp16"
+    },
+    {
+      "key": "distilroberta",
+      "Model": "DistilRoBERTa",
+      "Params (M)": 82.0,
+      "Val Macro-F1": 0.9118460833589395,
+      "GTA6 Macro-F1": 0.92162545841713,
+      "GTA6 Acc": 0.9245283018867925,
+      "Δ GTA6 vs LaYA (pp)": -0.4074541582870017,
+      "Train (min)": 11.513010907173157,
+      "Size (MiB)": 316.66960430145264,
+      "Eff. Batch": 64,
+      "Notes": "max_len=256; 2 epoch; fp16"
+    },
+    {
+      "key": "distilbert",
+      "Model": "DistilBERT",
+      "Params (M)": 66.0,
+      "Val Macro-F1": 0.903660751543929,
+      "GTA6 Macro-F1": 0.9067448680351906,
+      "GTA6 Acc": 0.909433962264151,
+      "Δ GTA6 vs LaYA (pp)": -1.8955131964809357,
+      "Train (min)": 10.452012805143992,
+      "Size (MiB)": 256.10453510284424,
+      "Eff. Batch": 64,
+      "Notes": "max_len=256; 2 epoch; fp16"
+    },
+    {
+      "key": "tfidf",
+      "Model": "TF-IDF + LogReg",
+      "Params (M)": null,
+      "Val Macro-F1": 0.8810932388935373,
+      "GTA6 Macro-F1": 0.9015733408608062,
+      "GTA6 Acc": 0.9056603773584906,
+      "Δ GTA6 vs LaYA (pp)": -2.4126659139193762,
+      "Train (min)": 1.0788471102714539,
+      "Size (MiB)": 8.781123161315918,
+      "Eff. Batch": "—",
+      "Notes": "Word+char TF-IDF; C=1.0; tanpa tuning validation"
+    }
+  ],
+  "final_table_order": [
+    "laya",
+    "roberta_large",
+    "roberta_base",
+    "deberta_v3",
+    "distilroberta",
+    "distilbert",
+    "tfidf"
+  ],
+  "laya_reference": {
+    "display": "LaYA (ModernBERT-large + head)",
+    "params_m": 421.0,
+    "val_macro_f1": 0.93,
+    "val_accuracy": 0.9331,
+    "gta6_macro_f1": 0.9257,
+    "gta6_accuracy": 0.9283,
+    "train_minutes": 204.0,
+    "size_mb": 808.0,
+    "sources": {
+      "val_macro_f1": "fallback",
+      "val_accuracy": "fallback",
+      "gta6_macro_f1": "fallback",
+      "gta6_accuracy": "fallback",
+      "train_minutes": "fallback",
+      "size_mb": "fallback"
+    }
+  },
+  "artifacts": {
+    "models_dir": "/kaggle/working/baseline_outputs/models",
+    "predictions_dir": "/kaggle/working/baseline_outputs/predictions",
+    "metrics_dir": "/kaggle/working/baseline_outputs/metrics",
+    "plots_dir": "/kaggle/working/baseline_outputs/plots",
+    "final_comparison_csv": "/kaggle/working/baseline_outputs/final_comparison.csv",
+    "final_comparison_md": "/kaggle/working/baseline_outputs/final_comparison.md",
+    "data_audit_json": "/kaggle/working/baseline_outputs/data_audit.json"
+  },
+  "disclosures": [
+    "Baseline memakai 61,482 baris train kanonik; LaYA memakai 61,082 baris karena 400 baris calibration dipisah (calib_max=400, calib_seed=20260922). Selisih 0.65%.",
+    "Baseline memakai max_len=256; LaYA memakai max_len=512. Sekitar 11.7% review train dan 9.8% review GTA VI memiliki >1,000 karakter, sehingga baseline lebih banyak terpotong.",
+    "GTA VI hanya 265 baris; 95% confidence interval untuk accuracy sekitar +/-3 percentage point. Selisih kecil tidak boleh ditafsirkan sebagai bukti kuat.",
+    "Satu seed (42), hyperparameter tetap, tanpa tuning pada validation. Varian antar-seed untuk transformer dapat mencapai sekitar 0.5-1.0 pp.",
+    "Waktu training LaYA (204 menit) adalah fallback dari run sebelumnya; hardware dan implementasi tidak dikontrol, sehingga bukan perbandingan efisiensi yang adil.",
+    "Jika artifact LaYA tidak ditemukan, nilai val macro-F1 0.9300 dan GTA6 0.9257 memakai fallback; file laya_reference.json mencatat sumber tiap nilai.",
+    "Label GTA VI diambil dari kolom sentiment. Kolom rating hanya audit; rating 3 diberi label positive pada 15 baris, sehingga label tidak boleh direkonstruksi dari rating.",
+    "DeBERTa-v3 dilatih dengan fp16 di T4; fp16 kadang tidak stabil untuk arsitektur disentangled attention. Jika terjadi NaN, hasilnya tercatat apa adanya."
+  ]
+}

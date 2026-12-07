@@ -1,0 +1,123 @@
+{
+  "reconstructed_from_combined": false,
+  "files": {
+    "train": {
+      "path": "/kaggle/input/datasets/muhammadyusufsintara/dataset-gta/combined_steam2025_gta5_train.csv",
+      "rows": 61482,
+      "sha256": "20c5d816a85805b8e483f177bd96c13769bf9245539efc8e715e8e2ab9864c95",
+      "semantic_sha256": "1f8b40e445b64c648b57b636080415aafd1805aa64ad73c9107501d84be05b4c",
+      "match": "semantic",
+      "label_counts": {
+        "negative": 31217,
+        "positive": 30265
+      }
+    },
+    "val": {
+      "path": "/kaggle/input/datasets/muhammadyusufsintara/dataset-gta/combined_steam2025_gta5_validation.csv",
+      "rows": 6832,
+      "sha256": "5bfd303548bc0ef773c4ee011b425584bae987caee1877b80230ed1591e5d3db",
+      "semantic_sha256": "84edcd7698595c514da114ef3f923bf2b65767c428c1dbb7df46aaaf92a74781",
+      "match": "semantic",
+      "label_counts": {
+        "negative": 3469,
+        "positive": 3363
+      }
+    },
+    "gta6": {
+      "path": "/kaggle/input/datasets/muhammadyusufsintara/dataset-gta/gta6_psstore_test.csv",
+      "rows": 265,
+      "sha256": "c50931d107d9292badb1bf90f215a17fdfdbb14a912499e679d8e0b9da7758d3",
+      "semantic_sha256": "e36920b9aeb77ce68eb10d86cdf63eb9c8f1c3d25aab1ae78ffe75602deabf13",
+      "match": "semantic",
+      "label_counts": {
+        "positive": 166,
+        "negative": 99
+      }
+    }
+  },
+  "expected": {
+    "rows": {
+      "train": 61482,
+      "val": 6832,
+      "gta6": 265,
+      "combined": 68314
+    },
+    "labels": {
+      "train": {
+        "negative": 31217,
+        "positive": 30265
+      },
+      "val": {
+        "negative": 3469,
+        "positive": 3363
+      },
+      "gta6": {
+        "negative": 99,
+        "positive": 166
+      }
+    },
+    "sha256": {
+      "train": "259ce6303f5d283de8aab7dc868fefe9f681d1354af7b33cba22ba3235dfe800",
+      "val": "d7c3c239ddff25eeb16218d505b7a0ba87709f5b19fd4cb1b40f6ebaebd486e4",
+      "gta6": "24ea7c87eb9857d63600a7e2d4c474ab79c326aa6425a97e33fcf3c40d1c2edf"
+    },
+    "semantic_sha256": {
+      "train": "1f8b40e445b64c648b57b636080415aafd1805aa64ad73c9107501d84be05b4c",
+      "val": "84edcd7698595c514da114ef3f923bf2b65767c428c1dbb7df46aaaf92a74781",
+      "gta6": "e36920b9aeb77ce68eb10d86cdf63eb9c8f1c3d25aab1ae78ffe75602deabf13"
+    }
+  },
+  "text_overlap": {
+    "train_val": 0,
+    "train_gta6": 0,
+    "val_gta6": 0
+  },
+  "char_length_stats": {
+    "train": {
+      "mean": 465.8089034188868,
+      "median": 203.0,
+      "p90": 1126.0,
+      "p99": 4098.710000000021,
+      "max": 8000,
+      "pct_over_1000_chars": 11.652190885137113
+    },
+    "val": {
+      "mean": 455.4184718969555,
+      "median": 195.0,
+      "p90": 1096.9000000000005,
+      "p99": 3891.519999999997,
+      "max": 8000,
+      "pct_over_1000_chars": 11.138758782201405
+    },
+    "gta6": {
+      "mean": 393.06037735849054,
+      "median": 196.0,
+      "p90": 995.5999999999999,
+      "p99": 2959.880000000018,
+      "max": 4024,
+      "pct_over_1000_chars": 9.811320754716983
+    }
+  },
+  "gta6_rating_vs_sentiment": {
+    "1": {
+      "negative": 71,
+      "positive": 0
+    },
+    "2": {
+      "negative": 28,
+      "positive": 0
+    },
+    "3": {
+      "negative": 0,
+      "positive": 15
+    },
+    "4": {
+      "negative": 0,
+      "positive": 6
+    },
+    "5": {
+      "negative": 0,
+      "positive": 145
+    }
+  }
+}

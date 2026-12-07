@@ -1,0 +1,123 @@
+{
+  "model_key": "tfidf",
+  "display": "TF-IDF + LogReg",
+  "status": "ok",
+  "val": {
+    "n": 6832,
+    "accuracy": 0.8811475409836066,
+    "macro_precision": 0.8812188974192754,
+    "macro_recall": 0.8810280632666186,
+    "macro_f1": 0.8810932388935373,
+    "per_class": {
+      "negative": {
+        "precision": 0.8785978911370761,
+        "recall": 0.8887287402709715,
+        "f1": 0.883634279163084,
+        "support": 3469
+      },
+      "positive": {
+        "precision": 0.8838399037014746,
+        "recall": 0.8733273862622658,
+        "f1": 0.8785521986239905,
+        "support": 3363
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "negative",
+        "positive"
+      ],
+      "matrix": [
+        [
+          3083,
+          386
+        ],
+        [
+          426,
+          2937
+        ]
+      ]
+    }
+  },
+  "gta6": {
+    "n": 265,
+    "accuracy": 0.9056603773584906,
+    "macro_precision": 0.8955707282913166,
+    "macro_recall": 0.9124680540343191,
+    "macro_f1": 0.9015733408608062,
+    "per_class": {
+      "negative": {
+        "precision": 0.8303571428571429,
+        "recall": 0.9393939393939394,
+        "f1": 0.8815165876777251,
+        "support": 99
+      },
+      "positive": {
+        "precision": 0.9607843137254902,
+        "recall": 0.8855421686746988,
+        "f1": 0.9216300940438872,
+        "support": 166
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "negative",
+        "positive"
+      ],
+      "matrix": [
+        [
+          93,
+          6
+        ],
+        [
+          19,
+          147
+        ]
+      ]
+    }
+  },
+  "inference_time_sec": 7.65269923210144,
+  "inference_time_includes_model_load": false,
+  "train_meta": {
+    "model_key": "tfidf",
+    "display": "TF-IDF + LogReg",
+    "status": "ok",
+    "train_time_sec": 64.73082661628723,
+    "model_size_mb": 8.781123161315918,
+    "n_features_word": 300000,
+    "n_features_char": 193890,
+    "n_features_total": 493890,
+    "config": {
+      "word_ngram": [
+        1,
+        2
+      ],
+      "word_min_df": 2,
+      "word_max_features": 300000,
+      "char_analyzer": "char_wb",
+      "char_ngram": [
+        3,
+        5
+      ],
+      "char_min_df": 3,
+      "char_max_features": 200000,
+      "C": 1.0,
+      "class_weight": "balanced",
+      "solver": "liblinear",
+      "max_iter": 2000
+    },
+    "trained_at_utc": "2026-12-06T07:35:19Z"
+  },
+  "prediction_files": {
+    "val": "/kaggle/working/baseline_outputs/predictions/pred_val_tfidf.csv",
+    "gta6": "/kaggle/working/baseline_outputs/predictions/pred_gta6_tfidf.csv"
+  },
+  "prediction_columns": [
+    "prediction",
+    "confidence",
+    "prob_neg",
+    "prob_pos",
+    "model"
+  ],
+  "generated_at_utc": "2026-12-06T11:18:56Z"
+}

@@ -1,0 +1,14 @@
+{
+  "gta5_rows_after_cleaning": 9962,
+  "gta6_rows_after_cleaning": 265,
+  "gta5_sentiment_counts": {
+    "negative": 4985,
+    "positive": 4977
+  },
+  "gta6_sentiment_counts": {
+    "positive": 166,
+    "negative": 99
+  },
+  "dropped_gta5_rows": 38,
+  "dropped_gta6_rows": 6
+}

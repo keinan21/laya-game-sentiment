@@ -1,0 +1,38 @@
+{
+  "comparison": {
+    "Semua rating (1-5)": {
+      "n": 265.0,
+      "n_negatif": 99.0,
+      "n_positif": 166.0,
+      "accuracy": 0.9283,
+      "macro_f1": 0.9257,
+      "f1_negative": 0.9116,
+      "f1_positive": 0.9397,
+      "recall_negative": 0.9899,
+      "recall_positive": 0.8916
+    },
+    "Rating ekstrem saja (1,2,4,5)": {
+      "n": 250.0,
+      "n_negatif": 99.0,
+      "n_positif": 151.0,
+      "accuracy": 0.984,
+      "macro_f1": 0.9833,
+      "f1_negative": 0.98,
+      "f1_positive": 0.9867,
+      "recall_negative": 0.9899,
+      "recall_positive": 0.9801
+    }
+  },
+  "delta_extreme_minus_all": {
+    "n": -15.0,
+    "n_negatif": 0.0,
+    "n_positif": -15.0,
+    "accuracy": 0.0557,
+    "macro_f1": 0.0576,
+    "f1_negative": 0.0684,
+    "f1_positive": 0.047,
+    "recall_negative": 0.0,
+    "recall_positive": 0.0885
+  },
+  "conclusion": "sensitive"
+}

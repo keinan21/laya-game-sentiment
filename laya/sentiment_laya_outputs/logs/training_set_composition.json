@@ -1,0 +1,22 @@
+{
+  "combined_total": 68314,
+  "combined_by_source": {
+    "GTA V": 8315,
+    "Steam 2025": 59999
+  },
+  "combined_by_sentiment": {
+    "negative": 34686,
+    "positive": 33628
+  },
+  "combined_by_source_sentiment": {
+    "GTA V_negative": 4687,
+    "GTA V_positive": 3628,
+    "Steam 2025_negative": 29999,
+    "Steam 2025_positive": 30000
+  },
+  "duplicates_after_dedup": 0,
+  "min_length_per_source": {
+    "GTA V": 1,
+    "Steam 2025": 20
+  }
+}

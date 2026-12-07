@@ -1,0 +1,134 @@
+\begin{thebibliography}{10}
+
+\bibitem{nazir2026}
+T.~Nazir, ``Jev and the emergence of system one decision models: A structured
+  review.'' SSRN, 2026.
+\newblock Structured review.
+
+\bibitem{poddar2026}
+S.~Poddar, A.~Deepansh, and G.~Poornalatha, ``Leveraging sentiment analysis of
+  consumer feedback for data-driven crm in digital game ecosystems,'' {\em IEEE
+  Access}, 2026.
+
+\bibitem{priambodo2026}
+M.~P. Priambodo, A.~Doewes, and A.~Rohmadi, ``Forecasting user perception of
+  steam game reviews across multiple genres: A bert sentiment-topic framework
+  with topic attribution,'' {\em Journal of Embedded System Security and
+  Intelligent Systems}, vol.~7, no.~3, pp.~275--291, 2026.
+
+\bibitem{rahman2025}
+M.~M. Rahman, A.~I. Shiplu, Y.~Watanobe, and M.~Alam, ``Roberta-bilstm: A
+  context-aware hybrid model for sentiment analysis,'' {\em IEEE Transactions
+  on Emerging Topics in Computational Intelligence}, vol.~9, no.~6, 2025.
+
+\bibitem{convaiLaya}
+{Convai Innovations}, ``Laya: decision model 421m berbasis modernbert-large,''
+  2026.
+\newblock Model card, Hugging Face. ModernBERT-large 395M plus decision head,
+  total 421M. Accessed December 6, 2026.
+  https://huggingface.co/convaiinnovations/laya.
+
+\bibitem{nandakishor2026}
+M.~Nandakishor, ``I built non-autoregressive decision models a year ago. then a
+  frontier lab called it a "breakthrough".'' DEV Community, 2026.
+\newblock Accessed 18 September 2026.
+
+\bibitem{syifa2026}
+M.~Syifa, N.~Khairina, D.~Noviandri, Y.~Anisa, and N.~Novita, ``Analysis of
+  public sentiment about sea games esport on twitter using the adaboost
+  algorithm,'' {\em Jurnal Teknoinfo}, vol.~20, no.~2, pp.~198--208, 2026.
+
+\bibitem{kaplan2020scaling}
+J.~Kaplan, S.~McCandlish, T.~Henighan, and J.~Jones, ``Scaling laws for neural
+  language models,'' 2020.
+
+\bibitem{hoffmann2022chinchilla}
+J.~Hoffmann, S.~Borgeaud, A.~Mensch, G.~Szmaja, J.~von Schmid, A.~Y. Clark,
+  K.~Aghajanyan, A.~Yu, and J.~Schmidhuber, ``Training compute-optimal large
+  language models,'' 2022.
+
+\bibitem{blitzer2007domain}
+D.~Blitzer, R.~McDonald, and F.~Pereira, ``Biographies, bollywood, boom-boxes
+  and blenders: Domain adaptation for sentiment classification,'' in {\em
+  Proceedings of the 45th Annual Meeting of the Association for Computational
+  Linguistics}, 2007.
+
+\bibitem{angdresey2025}
+A.~Angdresey, L.~Sitanayah, and I.~L.~H. Tangka, ``Sentiment analysis for
+  political debates on youtube comments using bert labeling, random
+  oversampling, and multinomial na\"{\i}ve bayes,'' {\em Journal of Computing
+  Theories and Applications}, 2025.
+
+\bibitem{murfi2024}
+H.~Murfi, G.~Syamsyuriani, G.~Ardaneswari, and S.~Nurrohmah, ``Bert-based
+  combination of convolutional and recurrent neural network for indonesian
+  sentiment analysis,'' {\em Applied Soft Computing}, vol.~151, p.~111112,
+  2024.
+
+\bibitem{anoop2024}
+V.~S. Anoop, C.~S. Krishna, and U.~H. Govindarajan, ``Graph embedding
+  approaches for social media sentiment analysis with model explanation,'' {\em
+  International Journal of Information Management Data Insights}, vol.~4,
+  p.~100221, 2024.
+
+\bibitem{alnasrawi2024}
+A.~M. Alnasrawi, A.~M.~N. Alzubaidi, and A.~A. Al-Moadhen, ``Improving
+  sentiment analysis using text network features within different machine
+  learning algorithms,'' {\em Bulletin of Electrical Engineering and
+  Informatics}, vol.~13, no.~1, pp.~405--412, 2024.
+
+\bibitem{sanh2019distilbert}
+V.~Sanh, L.~Debut, J.~Chaumond, and T.~Wolf, ``Distilbert, a distilled version
+  of bert: smaller, faster, cheaper and lighter,'' 2019.
+
+\bibitem{distilrobertaCard}
+{DistilRoBERTa team}, ``Distilroberta-base model card,'' 2026.
+\newblock Hugging Face. Model distilled RoBERTa-base, 6 layer, 82M parameter.
+  Accessed December 6, 2026.
+  https://huggingface.co/distilbert/distilroberta-base.
+
+\bibitem{hussain2025}
+M.~Hussain, C.~Chen, M.~Anwar, S.~A. Ghorashi, A.~Ahmed, M.~S.~A. Malik, and
+  I.~Yamin, ``Adaptive multitask emotion recognition and sentiment analysis
+  using resource-constrained mobilebert and distilbert: An efficient approach
+  for edge devices,'' {\em PeerJ Computer Science}, vol.~11, p.~e3287, 2025.
+
+\bibitem{ghatora2024}
+P.~S. Ghatora, S.~E. Hosseini, S.~Pervez, M.~J. Iqbal, and N.~Shaukat,
+  ``Sentiment analysis of product reviews using machine learning and
+  pre-trained llm,'' {\em Big Data and Cognitive Computing}, vol.~8, p.~199,
+  2024.
+
+\bibitem{hu2021lora}
+E.~J. Hu, Y.~Shen, P.~Wallis, Z.~Allen-Zhu, Y.~Li, S.~Wang, J.~Liu, and
+  X.~Tang, ``Lora: Low-rank adaptation of large language models,'' 2021.
+
+\bibitem{he2021debertav3}
+P.~He, J.~Gao, and W.~Chen, ``Debertav3: Improving deberta using electra-style
+  pre-training with gradient-disentangled embedding sharing,'' 2021.
+
+\bibitem{liu2019roberta}
+Y.~Liu, S.~Ruder, K.~Lee, and K.~Toutanova, ``Roberta: A robustly optimized
+  bert pretraining approach,'' 2019.
+
+\bibitem{warner2024modernbert}
+B.~Warner, P.~Hardie, H.~He, {\em et~al.}, ``Smarter, better, faster, longer: A
+  modern bidirectional encoder for fast, memory efficient, and long context
+  finetuning and inference,'' 2024.
+
+\bibitem{salton1988term}
+G.~Salton and C.~Buckley, ``Term-weighting approaches in automatic text
+  retrieval,'' {\em Information Processing and Management}, vol.~24, no.~5,
+  pp.~513--523, 1988.
+
+\bibitem{pedregosa2011sklearn}
+F.~Pedregosa, A.~Gruber, P.~B{\"a}rkepur, R.~Massover, A.~De~Paula, and
+  S.~learn Developers, ``Scikit-learn: Machine learning in python,'' {\em
+  Journal of Machine Learning Research}, vol.~12, pp.~2825--2830, 2011.
+
+\bibitem{fountain2025steam}
+D.~Fountain, ``The steam dataset 2025: A large-scale, multi-modal dataset of
+  the steam gaming platform,'' 2025.
+\newblock Lisensi CC BY 4.0.
+
+\end{thebibliography}

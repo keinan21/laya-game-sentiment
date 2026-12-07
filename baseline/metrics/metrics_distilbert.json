@@ -1,0 +1,120 @@
+{
+  "model_key": "distilbert",
+  "display": "DistilBERT",
+  "status": "ok",
+  "val": {
+    "n": 6832,
+    "accuracy": 0.9036885245901639,
+    "macro_precision": 0.9036827586455206,
+    "macro_recall": 0.9036426196016594,
+    "macro_f1": 0.903660751543929,
+    "per_class": {
+      "negative": {
+        "precision": 0.9039954009772924,
+        "recall": 0.9066013260305563,
+        "f1": 0.9052964881980426,
+        "support": 3469
+      },
+      "positive": {
+        "precision": 0.9033701163137489,
+        "recall": 0.9006839131727624,
+        "f1": 0.9020250148898153,
+        "support": 3363
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "negative",
+        "positive"
+      ],
+      "matrix": [
+        [
+          3145,
+          324
+        ],
+        [
+          334,
+          3029
+        ]
+      ]
+    }
+  },
+  "gta6": {
+    "n": 265,
+    "accuracy": 0.909433962264151,
+    "macro_precision": 0.9014864554637282,
+    "macro_recall": 0.9256723865157601,
+    "macro_f1": 0.9067448680351906,
+    "per_class": {
+      "negative": {
+        "precision": 0.8099173553719008,
+        "recall": 0.98989898989899,
+        "f1": 0.8909090909090909,
+        "support": 99
+      },
+      "positive": {
+        "precision": 0.9930555555555556,
+        "recall": 0.8614457831325302,
+        "f1": 0.9225806451612903,
+        "support": 166
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "negative",
+        "positive"
+      ],
+      "matrix": [
+        [
+          98,
+          1
+        ],
+        [
+          23,
+          143
+        ]
+      ]
+    }
+  },
+  "inference_time_sec": 33.53876829147339,
+  "inference_time_includes_model_load": true,
+  "train_meta": {
+    "model_key": "distilbert",
+    "display": "DistilBERT",
+    "hf_name": "distilbert-base-uncased",
+    "status": "ok",
+    "params_m_nominal": 66.0,
+    "params_actual": 66955010,
+    "train_time_sec": 627.1207683086395,
+    "epochs": 2,
+    "max_len": 256,
+    "fp16": true,
+    "learning_rate": 2e-05,
+    "per_device_batch": 16,
+    "grad_accum": 2,
+    "effective_batch": 64,
+    "num_gpus": 2,
+    "oom_retry": false,
+    "val_loss": 0.4671979546546936,
+    "val_accuracy": 0.9036885245901639,
+    "val_macro_f1": 0.903660751543929,
+    "model_size_mb": 256.10453510284424,
+    "gpu_names": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "trained_at_utc": "2026-12-06T07:46:41Z"
+  },
+  "prediction_files": {
+    "val": "/kaggle/working/baseline_outputs/predictions/pred_val_distilbert.csv",
+    "gta6": "/kaggle/working/baseline_outputs/predictions/pred_gta6_distilbert.csv"
+  },
+  "prediction_columns": [
+    "prediction",
+    "confidence",
+    "prob_neg",
+    "prob_pos",
+    "model"
+  ],
+  "generated_at_utc": "2026-12-06T11:19:30Z"
+}

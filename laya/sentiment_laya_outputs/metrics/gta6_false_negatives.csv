@@ -1,0 +1,2 @@
+﻿page,position,reviewer,rating,date,edition,title,body,helpful,is_spoiler,ps_plus,text,sentiment_3class,sentiment,game,platform,text_length,review_date,prediction,confidence,probabilities,routing,error,outcome
+22,6,SpotBOII,2,11/21/2026,Ultimate Edition,"Best gta world, worst story by far",Worth the money unfortunately,1,no,yes,"Best gta world, worst story by far Worth the money unfortunately",negative,negative,GTA VI,PlayStation Store,64,2026-11-21,positive,0.1976,"{""positive"": 0.7555, ""negative"": 0.2445}",{},,FALSE_NEGATIVE

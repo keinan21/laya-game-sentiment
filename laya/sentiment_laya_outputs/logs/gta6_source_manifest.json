@@ -1,0 +1,18 @@
+{
+  "source_file": "/kaggle/input/datasets/muhammadyusufsintara/gta6-psstore-raw/gta6_reviews.csv",
+  "rows": 271,
+  "columns": [
+    "page",
+    "position",
+    "reviewer",
+    "rating",
+    "date",
+    "edition",
+    "title",
+    "body",
+    "helpful",
+    "is_spoiler",
+    "ps_plus"
+  ],
+  "sha256": "03758a8183d5169c73aa3b162181d12f8c33b45198eb1dd2da7c7cce9b26634d"
+}

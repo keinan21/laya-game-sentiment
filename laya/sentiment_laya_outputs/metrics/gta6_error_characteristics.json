@@ -1,0 +1,36 @@
+{
+  "outcome_counts": {
+    "TP": 148,
+    "TN": 98,
+    "FALSE_POSITIVE": 18,
+    "FALSE_NEGATIVE": 1
+  },
+  "length_by_outcome": {
+    "count": {
+      "FALSE_NEGATIVE": 1,
+      "FALSE_POSITIVE": 18,
+      "TN": 98,
+      "TP": 148
+    },
+    "mean": {
+      "FALSE_NEGATIVE": 64.0,
+      "FALSE_POSITIVE": 847.8,
+      "TN": 410.1,
+      "TP": 328.7
+    },
+    "median": {
+      "FALSE_NEGATIVE": 64.0,
+      "FALSE_POSITIVE": 664.5,
+      "TN": 230.0,
+      "TP": 147.5
+    }
+  },
+  "false_negative_ratings": {
+    "2": 1
+  },
+  "false_positive_ratings": {
+    "3": 15,
+    "5": 2,
+    "4": 1
+  }
+}

@@ -1,0 +1,304 @@
+\appendix
+
+\setlength{\floatsep}{14pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{16pt plus 3pt minus 2pt}
+
+Lampiran ini memuat bukti pendukung yang terlalu rinci untuk bagian utama: hasil per gim (A), keluaran tujuh model pada tiga ulasan yang sama (B), matriks konfusi LaYA (C), selisih LaYA terhadap DeBERTa-v3 (D), checklist tugas (E), kode dan cara menjalankan (F), serta pernyataan penggunaan AI (G).
+
+\subsection{Hasil Setiap Model pada Setiap Gim}
+
+Tabel~\ref{tab:pivot} memuat Macro-F1 seluruh pasangan model dan gim. Tiga pola terlihat. Pertama, RoBERTa-large dan DeBERTa-v3 mendominasi papan atas, masing-masing menang pada lima gim. Kedua, LaYA hanya menang pada dua gim, yaitu Casualties: Unknown (0,9100) dan Dawn of War IV (0,9610). Ketiga, TF-IDF tetap kompetitif pada ulasan pendek dengan kata sentimen eksplisit, tetapi tertinggal jauh pada ulasan bercerita.
+
+\begin{table*}[t]
+\caption{Macro-F1 setiap model pada 13 gim, diurutkan menurut rata-rata}
+\label{tab:pivot}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Gim & RoBEL & DeB & LaYA & RoBBE & DistR & DistB & TFIDF \\
+\midrule
+The Blood of Dawnwalker (Steam) & 0,9864 & 0,9727 & 0,9545 & 0,9727 & 0,9909 & 0,9636 & 0,9182 \\
+Star Wars: Galactic Racer (Steam) & 0,9805 & 0,9805 & 0,9643 & 0,9513 & 0,9415 & 0,9351 & 0,8993 \\
+007 First Light (Steam) & 0,9686 & 0,9594 & 0,9612 & 0,9539 & 0,9520 & 0,9502 & 0,8781 \\
+Dawn of War IV (Steam) & 0,9560 & 0,9570 & 0,9610 & 0,9460 & 0,9390 & 0,9260 & 0,8949 \\
+Crimson Desert (Steam) & 0,9597 & 0,9571 & 0,9519 & 0,9480 & 0,9364 & 0,9065 & 0,8740 \\
+Subnautica 2 (Steam) & 0,9378 & 0,9402 & 0,9306 & 0,9330 & 0,9282 & 0,9137 & 0,8850 \\
+GTA VI (PS Store) & 0,9254 & 0,9331 & 0,9257 & 0,9181 & 0,9216 & 0,9067 & 0,9016 \\
+Resident Evil Requiem (Steam) & 0,9282 & 0,9203 & 0,8800 & 0,9282 & 0,9120 & 0,8957 & 0,8960 \\
+AetherCycle (Steam) & 0,9320 & 0,9302 & 0,9302 & 0,9136 & 0,8770 & 0,8769 & 0,8208 \\
+MECCHA CHAMELEON (Steam) & 0,9129 & 0,9179 & 0,8992 & 0,9191 & 0,8922 & 0,8619 & 0,8299 \\
+Forza Horizon 6 (Steam) & 0,9074 & 0,9228 & 0,9135 & 0,8796 & 0,8673 & 0,8683 & 0,8486 \\
+Casualties: Unknown (Steam) & 0,9009 & 0,8914 & 0,9100 & 0,8869 & 0,8517 & 0,8506 & 0,7772 \\
+Zenless Zone Zero (Steam) & 0,8929 & 0,8975 & 0,8843 & 0,8693 & 0,8638 & 0,8271 & 0,7839 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Contoh Prediksi Tujuh Model}
+
+Tabel~\ref{tab:prediksi} menampilkan tiga ulasan GTA VI yang sama kepada tujuh model. Ulasan pertama jelas negatif, ulasan kedua jelas positif, dan ulasan ketiga memuat pujian sekaligus kritik. Kolom ``Benar'' dibandingkan dengan label platform, bukan dengan penilaian ahli.
+
+\begin{table*}[t]
+\caption{Keluaran tujuh model pada tiga ulasan GTA VI yang sama}
+\label{tab:prediksi}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}lcccr@{}}
+\toprule
+Teks ulasan (dipotong) & Model & Label & Prediksi & Confidence & Benar \\
+\midrule
+\multirow{7}{=}{Garbage Honestly, it sucks. I barely started the game and I could already catc...} & RoBERTa-large & negative & negative & 0,998 & ya \\
+ & DeBERTa-v3 & negative & negative & 0,999 & ya \\
+ & LaYA & negative & negative & 0,990 & ya \\
+ & RoBERTa-base & negative & negative & 0,997 & ya \\
+ & DistilRoBERTa & negative & negative & 0,998 & ya \\
+ & DistilBERT & negative & negative & 0,988 & ya \\
+ & TF-IDF + LR & negative & negative & 0,959 & ya \\
+\cmidrule(lr){2-6}
+\multirow{7}{=}{Unbelivable! This is the most mind-blowing game I have ever played....} & RoBERTa-large & positive & positive & 0,909 & ya \\
+ & DeBERTa-v3 & positive & positive & 0,996 & ya \\
+ & LaYA & positive & positive & 0,947 & ya \\
+ & RoBERTa-base & positive & negative & 0,893 & tidak \\
+ & DistilRoBERTa & positive & positive & 0,647 & ya \\
+ & DistilBERT & positive & positive & 0,943 & ya \\
+ & TF-IDF + LR & positive & positive & 0,689 & ya \\
+\cmidrule(lr){2-6}
+\multirow{7}{=}{Best gameplay with the absolute worst storyline. Absolute worst story. Jason i...} & RoBERTa-large & negative & negative & 0,985 & ya \\
+ & DeBERTa-v3 & negative & positive & 0,833 & tidak \\
+ & LaYA & negative & negative & 0,722 & ya \\
+ & RoBERTa-base & negative & negative & 0,963 & ya \\
+ & DistilRoBERTa & negative & negative & 0,992 & ya \\
+ & DistilBERT & negative & negative & 0,906 & ya \\
+ & TF-IDF + LR & negative & negative & 0,646 & ya \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Tiga hal menonjol. Pada ulasan pertama, ketujuh model sepakat dan semuanya benar, dengan confidence 0,959 sampai 0,999. Pada ulasan kedua, RoBERTa-base satu-satunya yang memprediksi negatif untuk teks ``Unbelivable! This is the most mind-blowing game I have ever played.'', sedangkan enam model lain benar. Pada ulasan ketiga, DeBERTa-v3 justru terbalik: kalimat ``Best gameplay with the absolute worst storyline'' dibaca sebagai positif, padahal tiga kata terakhir menegaskan sebaliknya. Di sisi lain, model yang lebih kecil seperti DistilBERT dan TF-IDF justru benar pada ulasan ketiga.
+
+Pola ini menunjukkan bahwa kesalahan bukan monopoli model kecil: pada ulasan pendek yang penuh hiperbola, model besar dapat terpaku pada frasa awal dan mengabaikan bagian penentu di belakang. LaYA benar pada ketiga ulasan, tetapi keunggulan itu tidak cukup mengangkat rata-ratanya karena LaYA kalah pada gim lain.
+
+\subsection{Matriks Konfusi LaYA}
+
+Tabel~\ref{tab:confusion} memecah kesalahan LaYA menjadi positif benar (TP), positif palsu (FP), negatif palsu (FN), dan negatif benar (TN), dengan kelas positif sebagai acuan. Secara agregat LaYA menghasilkan TP=3913, FP=200, FN=234, dan TN=2732. Precision 0,951 dan recall 0,944.
+
+Jumlah FN lebih besar daripada FP, artinya LaYA lebih sering menyatakan ulasan positif sebagai negatif. Pola ini konsisten dengan derau label positif pada data sumber: ulasan yang isinya mengeluh tetapi tetap diberi rekomendasi positif akan dihitung salah, seperti pada Tabel~\ref{tab:contoh}.
+
+\begin{table}[t]
+\caption{Matriks konfusi LaYA per gim (kelas positif sebagai acuan)}
+\label{tab:confusion}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\columnwidth}rrrrrrr@{}}
+\toprule
+Gim & TP & FP & FN & TN & Pre. & Rec. & F1 \\
+\midrule
+007 First Light & 264 & 14 & 7 & 257 & 0,950 & 0,974 & 0,962 \\
+AetherCycle & 274 & 9 & 29 & 235 & 0,968 & 0,904 & 0,935 \\
+Casualties: Unknown & 479 & 16 & 21 & 111 & 0,968 & 0,958 & 0,963 \\
+Crimson Desert & 371 & 23 & 14 & 362 & 0,942 & 0,964 & 0,953 \\
+Dawn of War IV & 480 & 19 & 20 & 481 & 0,962 & 0,960 & 0,961 \\
+Forza Horizon 6 & 431 & 29 & 55 & 457 & 0,937 & 0,887 & 0,911 \\
+GTA VI (PS) & 148 & 1 & 18 & 98 & 0,993 & 0,892 & 0,940 \\
+MECCHA CHAMELEON & 478 & 26 & 22 & 132 & 0,948 & 0,956 & 0,952 \\
+Resident Evil Requiem & 61 & 13 & 2 & 50 & 0,824 & 0,968 & 0,891 \\
+Star Wars: Galactic Racer & 147 & 4 & 7 & 150 & 0,974 & 0,955 & 0,964 \\
+Subnautica 2 & 197 & 17 & 12 & 192 & 0,921 & 0,943 & 0,931 \\
+The Blood of Dawnwalker & 104 & 4 & 6 & 106 & 0,963 & 0,945 & 0,954 \\
+Zenless Zone Zero & 479 & 25 & 21 & 101 & 0,950 & 0,958 & 0,954 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Selisih LaYA terhadap DeBERTa-v3}
+
+Tabel~\ref{tab:delta} memasangkan LaYA dengan DeBERTa-v3 per gim; selisih positif berarti LaYA lebih baik. LaYA unggul pada Casualties: Unknown (+0,0186), Dawn of War IV (+0,0040), dan 007 First Light (+0,0018), seri di AetherCycle, dan tertinggal pada sembilan gim lain, paling jauh di Resident Evil Requiem (-0,0403).
+
+\begin{table}[t]
+\caption{Macro-F1 LaYA dan DeBERTa-v3 per gim}
+\label{tab:delta}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\columnwidth}rrr@{}}
+\toprule
+Gim & LaYA & DeBERTa & Selisih \\
+\midrule
+The Blood of Dawnwalker & 0,9545 & 0,9727 & -0,0182 \\
+Star Wars: Galactic Racer & 0,9643 & 0,9805 & -0,0162 \\
+007 First Light & 0,9612 & 0,9594 & +0,0018 \\
+Dawn of War IV & 0,9610 & 0,9570 & +0,0040 \\
+Crimson Desert & 0,9519 & 0,9571 & -0,0052 \\
+Subnautica 2 & 0,9306 & 0,9402 & -0,0096 \\
+GTA VI (PS) & 0,9257 & 0,9331 & -0,0074 \\
+Resident Evil Requiem & 0,8800 & 0,9203 & -0,0403 \\
+AetherCycle & 0,9302 & 0,9302 & +0,0000 \\
+MECCHA CHAMELEON & 0,8992 & 0,9179 & -0,0187 \\
+Forza Horizon 6 & 0,9135 & 0,9228 & -0,0093 \\
+Casualties: Unknown & 0,9100 & 0,8914 & +0,0186 \\
+Zenless Zone Zero & 0,8843 & 0,8975 & -0,0132 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Checklist Pemenuhan Tugas}
+
+Bagian ini mencatat pemenuhan setiap butir tugas beserta penyimpangan yang disadari.
+
+\begin{itemize}
+\scriptsize
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+\item \textbf{Arsitektur model NLP modern}: Bagian II.
+\item \textbf{Dataset nyata}: Steam API dan PS Store.
+\item \textbf{Pembagian 80/10/10}: efektif 81,5/9,1/9,4.
+\item \textbf{Praproses}: normalisasi dan tokenisasi per model.
+\item \textbf{Pelatihan 50--100 epoch}: dua epoch, dijelaskan di IV-C.
+\item \textbf{Checkpoint setiap epoch}: hanya checkpoint akhir.
+\item \textbf{Kurva loss tiap epoch}: riwayat loss tidak tersimpan.
+\item \textbf{Grafik precision, recall, F1}: Gambar~\ref{fig:metrics} dan Tabel~\ref{tab:metrik}.
+\item \textbf{Analisis hasil dan kendala}: Bagian IX.
+\item \textbf{Laporan minimal 10 halaman}: dokumen ini dengan lampiran.
+\item \textbf{Kode dan keluaran}: Lampiran F dan berkas CSV prediksi.
+\end{itemize}
+
+\subsection{Kode dan Cara Menjalankan}
+
+Bagian ini memuat inti pipeline yang dipakai pada notebook. Kode ditulis ringkas, tanpa penanganan galat dan tanpa pemuatan data.
+
+\needspace{300pt}
+\subsubsection*{Inferensi dan Evaluasi}\leavevmode
+
+\begin{lstlisting}
+def predict_transformer(path, df, max_len=256, bs=32):
+    tok = AutoTokenizer.from_pretrained(path)
+    model = AutoModelForSequenceClassification.from_pretrained(path)
+    model.eval().to(DEVICE)
+    preds, confs = [], []
+    with torch.no_grad():
+        for i in range(0, len(df), bs):
+            batch = df["text"].iloc[i:i+bs].tolist()
+            enc = tok(batch, truncation=True,
+                      max_length=max_len,
+                      padding=True, return_tensors="pt")
+            enc = {k: v.to(DEVICE) for k, v in enc.items()}
+            prob = torch.softmax(model(**enc).logits.float(), -1)
+            conf, idx = torch.max(prob, -1)
+            preds += [ID2LABEL[int(j)] for j in idx.tolist()]
+            confs += [float(c) for c in conf.tolist()]
+    out = df.copy()
+    out["prediction"], out["confidence"] = preds, confs
+    return out
+
+def predict_laya(df, path=LAYA_MODEL):
+    import laya
+    agent = laya.Agent(str(path), vegaml=False)
+    q = {"sentiment": {"type": "choice",
+         "instructions": "Classify the sentiment of this review.",
+         "criteria": ["positive", "negative"]}}
+    preds, confs = [], []
+    for text in tqdm(df["text"].tolist()):
+        ans = agent.predict(str(text), q)["answers"]["sentiment"]
+        pick = str(ans.get("choice", "negative")).lower()
+        preds.append(pick)
+        probs = ans.get("probabilities") or {}
+        confs.append(float(probs.get(pick, 0)))
+    out = df.copy()
+    out["prediction"], out["confidence"] = preds, confs
+    return out
+
+def evaluate_predictions(df):
+    yt = df["sentiment"].str.lower()
+    yp = df["prediction"].str.lower()
+    return {"accuracy": accuracy_score(yt, yp),
+            "macro_f1": f1_score(yt, yp, average="macro"),
+            "precision": precision_score(yt, yp, average="macro"),
+            "recall": recall_score(yt, yp, average="macro"),
+            "n": len(df)}
+\end{lstlisting}
+
+\needspace{320pt}
+\subsubsection*{Pengambilan Data dan Orkestrasi}\leavevmode
+
+\begin{lstlisting}
+def scrape_steam(appid, max_pages=40, day_range=365):
+    frames = []
+    for review_type in (1, 2):        # 1=positif, 2=negatif
+        cursor, rows = None, []
+        for _ in tqdm(range(max_pages)):
+            params = {"appid": appid, "filter": 0,
+                      "language": "english", "purchase_type": 1,
+                      "num_per_page": 100, "day_range": day_range,
+                      "review_type": review_type}
+            if cursor:
+                params["cursor"] = cursor
+            data = requests.get(STEAM_API_URL, params=params,
+                                timeout=30).json()
+            resp = data.get("response") or {}
+            batch = resp.get("reviews") or []
+            if not batch:
+                break
+            rows += batch
+            cursor = resp.get("cursor")
+            if not cursor:
+                break
+        frames.append(pd.DataFrame(rows))
+    return pd.concat(frames, ignore_index=True)
+
+MODELS = {
+    "laya":          {"label": "LaYA",          "type": "laya"},
+    "deberta_v3":    {"label": "DeBERTa-v3",    "type": "hf"},
+    "roberta_lg":    {"label": "RoBERTa-large", "type": "hf"},
+    "distilroberta": {"label": "DistilRoBERTa", "type": "hf"},
+    "tfidf":         {"label": "TF-IDF + LR",   "type": "tfidf"},
+}
+
+for slug, cfg in MODELS.items():
+    for game, gdf in GAME_DATA.items():
+        if cfg["type"] == "laya":
+            out = predict_laya(gdf)
+        elif cfg["type"] == "tfidf":
+            out = predict_tfidf(gdf)
+        else:
+            out = predict_transformer(MODEL_DIRS[slug], gdf)
+        out["model"], out["game"] = cfg["label"], game
+        name = f"{slug}_{GAME_SLUGS[game]}.csv"
+        save_df(out, PREDICTIONS_DIR / name)
+
+results = []
+for pf in sorted(PREDICTIONS_DIR.glob("*.csv")):
+    met = evaluate_predictions(pd.read_csv(pf))
+    met["model"], met["game"] = pf.stem.rsplit("_", 1)
+    results.append(met)
+save_df(pd.DataFrame(results), METRICS_DIR / "results.csv")
+\end{lstlisting}
+
+\subsubsection*{Struktur Berkas}\leavevmode
+
+\begin{lstlisting}
+nlp/
+  baseline/models/{deberta_v3, roberta_large, roberta_base,
+                   distilroberta, distilbert}/
+  baseline/models/tfidf/tfidf_logreg.joblib
+  laya/sentiment_laya_outputs/model/laya_combined_v1/
+  laya/sentiment_laya_outputs/data/splits/gta6_psstore_test.csv
+  multi_game_evaluation_ketiga/multi_game_evaluation/
+\end{lstlisting}
+
+\subsubsection*{Langkah Menjalankan}\leavevmode
+
+Langkah menjalankan sebagai berikut.
+
+\begin{lstlisting}
+pip install transformers torch scikit-learn joblib tqdm
+\end{lstlisting}
+
+(1) Pasang dependensi dengan perintah di atas. (2) Sesuaikan \texttt{INPUT\_ROOT} pada cell pengaturan. (3) Jalankan cell pengambilan dan pemuatan data. (4) Jalankan inferensi untuk seluruh pasangan model dan gim. (5) Jalankan evaluasi metrik, visualisasi, dan tabel pivot. Pada Colab, pilih runtime T4 dan aktifkan internet; pada Kaggle, unggah data lalu pakai path \texttt{/kaggle/input/<slug>}.
+
+\subsection{Pernyataan Penggunaan AI}
+
+Alat bantu AI dipakai untuk menyusun kerangka, merapikan bahasa, dan memeriksa konsistensi angka. Pelatihan model, pengukuran metrik, dan verifikasi setiap angka terhadap artefak eksperimen dijalankan oleh penulis.

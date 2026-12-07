@@ -1,0 +1,8 @@
+model,007 First Light (Steam),Crimson Desert (Steam),Forza Horizon 6 (Steam),GTA VI (PS Store),Resident Evil Requiem (Steam),Star Wars: Galactic Racer (Steam),Subnautica 2 (Steam),The Blood of Dawnwalker (Steam)
+DeBERTa-v3,0.9594,0.9571,0.9228,0.9331,0.9203,0.9805,0.9402,0.9727
+DistilBERT,0.9502,0.9065,0.8683,0.9067,0.8957,0.9351,0.9137,0.9636
+DistilRoBERTa,0.952,0.9364,0.8673,0.9216,0.912,0.9415,0.9282,0.9909
+LaYA,0.9612,0.9519,0.9135,0.9257,0.88,0.9643,0.9306,0.9545
+RoBERTa-base,0.9539,0.948,0.8796,0.9181,0.9282,0.9513,0.933,0.9727
+RoBERTa-large,0.9686,0.9597,0.9074,0.9254,0.9282,0.9805,0.9378,0.9864
+TF-IDF + LogReg,0.8781,0.874,0.8486,0.9016,0.896,0.8993,0.885,0.9182

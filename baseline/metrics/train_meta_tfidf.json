@@ -1,0 +1,30 @@
+{
+  "model_key": "tfidf",
+  "display": "TF-IDF + LogReg",
+  "status": "ok",
+  "train_time_sec": 64.73082661628723,
+  "model_size_mb": 8.781123161315918,
+  "n_features_word": 300000,
+  "n_features_char": 193890,
+  "n_features_total": 493890,
+  "config": {
+    "word_ngram": [
+      1,
+      2
+    ],
+    "word_min_df": 2,
+    "word_max_features": 300000,
+    "char_analyzer": "char_wb",
+    "char_ngram": [
+      3,
+      5
+    ],
+    "char_min_df": 3,
+    "char_max_features": 200000,
+    "C": 1.0,
+    "class_weight": "balanced",
+    "solver": "liblinear",
+    "max_iter": 2000
+  },
+  "trained_at_utc": "2026-12-06T07:35:19Z"
+}

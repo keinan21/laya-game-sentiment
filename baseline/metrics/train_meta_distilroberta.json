@@ -1,0 +1,27 @@
+{
+  "model_key": "distilroberta",
+  "display": "DistilRoBERTa",
+  "hf_name": "distilroberta-base",
+  "status": "ok",
+  "params_m_nominal": 82.0,
+  "params_actual": 82119938,
+  "train_time_sec": 690.7806544303894,
+  "epochs": 2,
+  "max_len": 256,
+  "fp16": true,
+  "learning_rate": 2e-05,
+  "per_device_batch": 16,
+  "grad_accum": 2,
+  "effective_batch": 64,
+  "num_gpus": 2,
+  "oom_retry": false,
+  "val_loss": 0.4408527910709381,
+  "val_accuracy": 0.9118852459016393,
+  "val_macro_f1": 0.9118460833589395,
+  "model_size_mb": 316.66960430145264,
+  "gpu_names": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "trained_at_utc": "2026-12-06T07:59:02Z"
+}
