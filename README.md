@@ -57,9 +57,20 @@ pip install transformers torch scikit-learn joblib tqdm
 
 Pada Colab pilih runtime T4 dan aktifkan internet; pada Kaggle unggah data sebagai input.
 
-## Catatan tentang bobot model
+## Bobot model
 
-Bobot model (~4,7 GB: `baseline/models/*` dan `laya/sentiment_laya_outputs/model/`) **tidak disertakan** karena satu berkas `model.safetensors` mencapai 1,4 GB, melewati batas 100 MB per berkas GitHub dan kuota Git LFS gratis. Repositori ini memuat kode, notebook, metrik, prediksi CSV, figur, dan laporan sehingga seluruh tabel serta gambar dapat diverifikasi ulang dari artefak yang ada. Bobot dapat dilatih ulang dengan notebook di atas atau diminta ke penulis.
+Bobot tidak disimpan di Git karena satu berkas `model.safetensors` mencapai 1,4 GB (batas GitHub 100 MB/berkas). Semua bobot tersedia di Hugging Face Hub:
+
+**https://huggingface.co/keinan21/laya-game-sentiment-weights** — 30 berkas, 4,13 GB: `deberta_v3`, `roberta_large`, `roberta_base`, `distilroberta`, `distilbert`, `tfidf`, dan `laya_combined_v1`.
+
+```bash
+# satu model saja
+hf download keinan21/laya-game-sentiment-weights --include "deberta_v3/*" --local-dir baseline/models
+# semuanya (~4,1 GB)
+hf download keinan21/laya-game-sentiment-weights --local-dir hf_weights
+```
+
+Letakkan hasil unduhan di `baseline/models/<nama>/` (dan `laya/sentiment_laya_outputs/model/laya_combined_v1/`) agar notebook dan skrip evaluasi bisa langsung dijalankan. `checkpoint_latest/` tidak diunggah karena duplikat dari `model.safetensors`. Kartu model lengkap ada di [`docs/hf_model_card.md`](docs/hf_model_card.md).
 
 ## Penyimpangan yang dicatat
 

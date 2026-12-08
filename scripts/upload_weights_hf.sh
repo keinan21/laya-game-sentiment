@@ -20,8 +20,11 @@ REPO="$USER_NAME/$REPO_NAME"
 echo "== target: $REPO"
 
 # kartu model
-"$HF_BIN" upload "$REPO" /tmp/opencode/README_HF.md README.md --repo-type model \
-  --commit-message "docs: kartu model"
+CARD="$ROOT/docs/hf_model_card.md"
+if [ -f "$CARD" ]; then
+  "$HF_BIN" upload "$REPO" "$CARD" README.md --repo-type model \
+    --commit-message "docs: kartu model"
+fi
 
 # baseline transformers
 for d in deberta_v3 roberta_large roberta_base distilroberta distilbert tfidf; do
